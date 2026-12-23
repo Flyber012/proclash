@@ -11,6 +11,7 @@ Variaveis de ambiente:
 
 import json
 import os
+import urllib.error
 import shutil
 import sys
 import urllib.request
@@ -39,13 +40,30 @@ def resolve_download() -> tuple[str, dict]:
     api_headers = {"Accept": "application/vnd.github+json"}
     if token:
         api_headers["Authorization"] = f"Bearer {token}"
-    with _get(f"https://api.github.com/repos/{repo}/releases/tags/{tag}", api_headers) as r:
-        rel = json.load(r)
-    assets = rel.get("assets") or []
-    match = next((a for a in assets if a.get("name") == asset_name), None)
+    try:
+        with _get(f"https://api.github.com/repos/{repo}", api_headers) as r:
+            json.load(r)
+    except urllib.error.HTTPError as e:
+        if e.code == 404:
+            raise SystemExit(
+                f"ERRO: o token nao tem acesso ao repositorio '{repo}'. Crie um token novo com "
+                f"'Only select repositories' = {repo.split('/')[-1]} e 'Contents: Read-only'."
+            )
+        raise SystemExit(f"ERRO ao acessar o GitHub: HTTP {e.code}")
+    with _get(f"https://api.github.com/repos/{repo}/releases?per_page=100", api_headers) as r:
+        releases = json.load(r)
+    match = None
+    ordered = sorted(releases, key=lambda x: x.get("tag_name") != tag)
+    for rel in ordered:
+        match = next((a for a in rel.get("assets") or [] if a.get("name") == asset_name), None)
+        if match:
+            break
     if not match:
-        names = ", ".join(a.get("name", "?") for a in assets) or "nenhum"
-        raise SystemExit(f"Arquivo '{asset_name}' nao encontrado no release '{tag}'. Arquivos: {names}")
+        found = "; ".join(
+            f"{r.get('tag_name')}{' (rascunho)' if r.get('draft') else ''}: {[a.get('name') for a in r.get('assets') or []]}"
+            for r in releases
+        ) or "nenhum release"
+        raise SystemExit(f"ERRO: arquivo '{asset_name}' nao encontrado nos releases. Encontrado: {found}")
     dl_headers = {"Accept": "application/octet-stream"}
     if token:
         dl_headers["Authorization"] = f"Bearer {token}"
@@ -55,6 +73,9 @@ def resolve_download() -> tuple[str, dict]:
 def main() -> int:
     if DEST.exists() and DEST.stat().st_size > MIN_SIZE:
         print(f"ISO ja presente ({DEST.stat().st_size // (1024 * 1024)} MB).", flush=True)
+        return 0
+    if "--build" in sys.argv and not (os.environ.get("GH_REPO") or os.environ.get("ISO_URL")):
+        print("Sem GH_REPO/ISO_URL no build: a ISO sera baixada ao iniciar.", flush=True)
         return 0
     url, headers = resolve_download()
     DEST.parent.mkdir(parents=True, exist_ok=True)

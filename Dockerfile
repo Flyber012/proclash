@@ -20,9 +20,8 @@ ARG GH_TOKEN=""
 ARG GH_TAG="iso"
 ARG ISO_ASSET="bomba6.iso"
 ARG ISO_URL=""
-RUN if [ -n "$GH_REPO" ] || [ -n "$ISO_URL" ]; then \
-      GH_REPO="$GH_REPO" GH_TOKEN="$GH_TOKEN" GH_TAG="$GH_TAG" ISO_ASSET="$ISO_ASSET" ISO_URL="$ISO_URL" python tools/fetch_iso.py; \
-    else echo "Sem GH_REPO/ISO_URL no build: a ISO sera baixada ao iniciar."; fi
+# (os ARGs viram variaveis de ambiente do RUN; nao escrever $GH_TOKEN aqui para nao vazar no log)
+RUN python tools/fetch_iso.py --build
 
 RUN mkdir -p /app/data /app/web/assets/players/.miss
 
