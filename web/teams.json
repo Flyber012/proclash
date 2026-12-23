@@ -1,0 +1,3725 @@
+[
+  {
+    "index": 0,
+    "name": "Rep. Ireland",
+    "abbr": "IRL",
+    "category": "Seleções",
+    "crest": "/assets/crests/0.png",
+    "starter": false,
+    "league": "Seleção",
+    "price_cents": 90000,
+    "stats": {
+      "ovr": 82,
+      "atk": 83,
+      "mid": 79,
+      "def": 84,
+      "spd": 85
+    }
+  },
+  {
+    "index": 1,
+    "name": "Italia",
+    "abbr": "ITA",
+    "category": "Seleções",
+    "crest": "/assets/crests/1.png",
+    "starter": false,
+    "league": "Seleção",
+    "price_cents": 240000,
+    "stats": {
+      "ovr": 80,
+      "atk": 79,
+      "mid": 79,
+      "def": 82,
+      "spd": 78
+    }
+  },
+  {
+    "index": 2,
+    "name": "Inglaterra",
+    "abbr": "ENG",
+    "category": "Seleções",
+    "crest": "/assets/crests/2.png",
+    "starter": false,
+    "league": "Seleção",
+    "price_cents": 230000,
+    "stats": {
+      "ovr": 84,
+      "atk": 85,
+      "mid": 86,
+      "def": 85,
+      "spd": 81
+    }
+  },
+  {
+    "index": 3,
+    "name": "Wales",
+    "abbr": "WAL",
+    "category": "Seleções",
+    "crest": "/assets/crests/3.png",
+    "starter": false,
+    "league": "Seleção",
+    "price_cents": 90000,
+    "stats": {
+      "ovr": 83,
+      "atk": 82,
+      "mid": 85,
+      "def": 84,
+      "spd": 84
+    }
+  },
+  {
+    "index": 4,
+    "name": "Ucrania",
+    "abbr": "UKR",
+    "category": "Seleções",
+    "crest": "/assets/crests/4.png",
+    "starter": false,
+    "league": "Seleção",
+    "price_cents": 90000,
+    "stats": {
+      "ovr": 82,
+      "atk": 79,
+      "mid": 80,
+      "def": 85,
+      "spd": 80
+    }
+  },
+  {
+    "index": 5,
+    "name": "Austria",
+    "abbr": "AUT",
+    "category": "Seleções",
+    "crest": "/assets/crests/5.png",
+    "starter": false,
+    "league": "Seleção",
+    "price_cents": 90000,
+    "stats": {
+      "ovr": 80,
+      "atk": 83,
+      "mid": 80,
+      "def": 82,
+      "spd": 77
+    }
+  },
+  {
+    "index": 6,
+    "name": "Holanda",
+    "abbr": "NLD",
+    "category": "Seleções",
+    "crest": "/assets/crests/6.png",
+    "starter": false,
+    "league": "Seleção",
+    "price_cents": 210000,
+    "stats": {
+      "ovr": 83,
+      "atk": 81,
+      "mid": 86,
+      "def": 83,
+      "spd": 84
+    }
+  },
+  {
+    "index": 7,
+    "name": "Grecia",
+    "abbr": "GRC",
+    "category": "Seleções",
+    "crest": "/assets/crests/7.png",
+    "starter": false,
+    "league": "Seleção",
+    "price_cents": 90000,
+    "stats": {
+      "ovr": 83,
+      "atk": 86,
+      "mid": 83,
+      "def": 86,
+      "spd": 80
+    }
+  },
+  {
+    "index": 8,
+    "name": "Irlanda do Norte",
+    "abbr": "NIL",
+    "category": "Seleções",
+    "crest": "/assets/crests/8.png",
+    "starter": false,
+    "league": "Seleção",
+    "price_cents": 90000,
+    "stats": {
+      "ovr": 82,
+      "atk": 79,
+      "mid": 79,
+      "def": 79,
+      "spd": 81
+    }
+  },
+  {
+    "index": 9,
+    "name": "Croatia",
+    "abbr": "HRV",
+    "category": "Seleções",
+    "crest": "/assets/crests/9.png",
+    "starter": false,
+    "league": "Seleção",
+    "price_cents": 90000,
+    "stats": {
+      "ovr": 80,
+      "atk": 81,
+      "mid": 77,
+      "def": 80,
+      "spd": 83
+    }
+  },
+  {
+    "index": 10,
+    "name": "Suiça",
+    "abbr": "SUI",
+    "category": "Seleções",
+    "crest": "/assets/crests/10.png",
+    "starter": false,
+    "league": "Seleção",
+    "price_cents": 90000,
+    "stats": {
+      "ovr": 81,
+      "atk": 80,
+      "mid": 79,
+      "def": 82,
+      "spd": 78
+    }
+  },
+  {
+    "index": 11,
+    "name": "Suecia",
+    "abbr": "SWE",
+    "category": "Seleções",
+    "crest": "/assets/crests/11.png",
+    "starter": false,
+    "league": "Seleção",
+    "price_cents": 90000,
+    "stats": {
+      "ovr": 80,
+      "atk": 81,
+      "mid": 79,
+      "def": 83,
+      "spd": 78
+    }
+  },
+  {
+    "index": 12,
+    "name": "Esccia",
+    "abbr": "SCO",
+    "category": "Seleções",
+    "crest": "/assets/crests/12.png",
+    "starter": false,
+    "league": "Seleção",
+    "price_cents": 90000,
+    "stats": {
+      "ovr": 82,
+      "atk": 80,
+      "mid": 85,
+      "def": 85,
+      "spd": 80
+    }
+  },
+  {
+    "index": 13,
+    "name": "Espanha",
+    "abbr": "ESP",
+    "category": "Seleções",
+    "crest": "/assets/crests/13.png",
+    "starter": false,
+    "league": "Seleção",
+    "price_cents": 240000,
+    "stats": {
+      "ovr": 83,
+      "atk": 81,
+      "mid": 83,
+      "def": 85,
+      "spd": 85
+    }
+  },
+  {
+    "index": 14,
+    "name": "Slovakia",
+    "abbr": "SVK",
+    "category": "Seleções",
+    "crest": "/assets/crests/14.png",
+    "starter": false,
+    "league": "Seleção",
+    "price_cents": 90000,
+    "stats": {
+      "ovr": 83,
+      "atk": 81,
+      "mid": 81,
+      "def": 81,
+      "spd": 83
+    }
+  },
+  {
+    "index": 15,
+    "name": "Slovenia",
+    "abbr": "SVN",
+    "category": "Seleções",
+    "crest": "/assets/crests/15.png",
+    "starter": false,
+    "league": "Seleção",
+    "price_cents": 90000,
+    "stats": {
+      "ovr": 82,
+      "atk": 79,
+      "mid": 79,
+      "def": 79,
+      "spd": 83
+    }
+  },
+  {
+    "index": 16,
+    "name": "Serbia & Montenegro",
+    "abbr": "SCG",
+    "category": "Seleções",
+    "crest": "/assets/crests/16.png",
+    "starter": false,
+    "league": "Seleção",
+    "price_cents": 90000,
+    "stats": {
+      "ovr": 80,
+      "atk": 81,
+      "mid": 80,
+      "def": 82,
+      "spd": 79
+    }
+  },
+  {
+    "index": 17,
+    "name": "Czech Republic",
+    "abbr": "CZE",
+    "category": "Seleções",
+    "crest": "/assets/crests/17.png",
+    "starter": false,
+    "league": "Seleção",
+    "price_cents": 90000,
+    "stats": {
+      "ovr": 82,
+      "atk": 80,
+      "mid": 82,
+      "def": 79,
+      "spd": 82
+    }
+  },
+  {
+    "index": 18,
+    "name": "Dinamarca",
+    "abbr": "DNK",
+    "category": "Seleções",
+    "crest": "/assets/crests/18.png",
+    "starter": false,
+    "league": "Seleção",
+    "price_cents": 90000,
+    "stats": {
+      "ovr": 80,
+      "atk": 81,
+      "mid": 82,
+      "def": 80,
+      "spd": 78
+    }
+  },
+  {
+    "index": 19,
+    "name": "Alemanha",
+    "abbr": "DEU",
+    "category": "Seleções",
+    "crest": "/assets/crests/19.png",
+    "starter": false,
+    "league": "Seleção",
+    "price_cents": 250000,
+    "stats": {
+      "ovr": 83,
+      "atk": 83,
+      "mid": 85,
+      "def": 82,
+      "spd": 86
+    }
+  },
+  {
+    "index": 20,
+    "name": "Turkia",
+    "abbr": "TUR",
+    "category": "Seleções",
+    "crest": "/assets/crests/20.png",
+    "starter": false,
+    "league": "Seleção",
+    "price_cents": 90000,
+    "stats": {
+      "ovr": 80,
+      "atk": 83,
+      "mid": 83,
+      "def": 78,
+      "spd": 83
+    }
+  },
+  {
+    "index": 21,
+    "name": "Noruega",
+    "abbr": "NOR",
+    "category": "Seleções",
+    "crest": "/assets/crests/21.png",
+    "starter": false,
+    "league": "Seleção",
+    "price_cents": 90000,
+    "stats": {
+      "ovr": 84,
+      "atk": 84,
+      "mid": 87,
+      "def": 82,
+      "spd": 84
+    }
+  },
+  {
+    "index": 22,
+    "name": "Hungria",
+    "abbr": "HUN",
+    "category": "Seleções",
+    "crest": "/assets/crests/22.png",
+    "starter": false,
+    "league": "Seleção",
+    "price_cents": 90000,
+    "stats": {
+      "ovr": 80,
+      "atk": 80,
+      "mid": 80,
+      "def": 78,
+      "spd": 80
+    }
+  },
+  {
+    "index": 23,
+    "name": "Finlandia",
+    "abbr": "FIN",
+    "category": "Seleções",
+    "crest": "/assets/crests/23.png",
+    "starter": false,
+    "league": "Seleção",
+    "price_cents": 90000,
+    "stats": {
+      "ovr": 83,
+      "atk": 81,
+      "mid": 84,
+      "def": 83,
+      "spd": 80
+    }
+  },
+  {
+    "index": 24,
+    "name": "Frana",
+    "abbr": "FRA",
+    "category": "Seleções",
+    "crest": "/assets/crests/24.png",
+    "starter": false,
+    "league": "Seleção",
+    "price_cents": 250000,
+    "stats": {
+      "ovr": 85,
+      "atk": 83,
+      "mid": 82,
+      "def": 85,
+      "spd": 82
+    }
+  },
+  {
+    "index": 25,
+    "name": "Bulgaria",
+    "abbr": "BGR",
+    "category": "Seleções",
+    "crest": "/assets/crests/25.png",
+    "starter": false,
+    "league": "Seleção",
+    "price_cents": 90000,
+    "stats": {
+      "ovr": 80,
+      "atk": 80,
+      "mid": 81,
+      "def": 82,
+      "spd": 83
+    }
+  },
+  {
+    "index": 26,
+    "name": "Belgica",
+    "abbr": "BEL",
+    "category": "Seleções",
+    "crest": "/assets/crests/26.png",
+    "starter": false,
+    "league": "Seleção",
+    "price_cents": 90000,
+    "stats": {
+      "ovr": 83,
+      "atk": 84,
+      "mid": 83,
+      "def": 82,
+      "spd": 82
+    }
+  },
+  {
+    "index": 27,
+    "name": "Polonha",
+    "abbr": "POL",
+    "category": "Seleções",
+    "crest": "/assets/crests/27.png",
+    "starter": false,
+    "league": "Seleção",
+    "price_cents": 90000,
+    "stats": {
+      "ovr": 80,
+      "atk": 82,
+      "mid": 81,
+      "def": 78,
+      "spd": 78
+    }
+  },
+  {
+    "index": 28,
+    "name": "Portugal",
+    "abbr": "PRT",
+    "category": "Seleções",
+    "crest": "/assets/crests/28.png",
+    "starter": false,
+    "league": "Seleção",
+    "price_cents": 220000,
+    "stats": {
+      "ovr": 80,
+      "atk": 82,
+      "mid": 78,
+      "def": 83,
+      "spd": 82
+    }
+  },
+  {
+    "index": 29,
+    "name": "Latvia",
+    "abbr": "LVA",
+    "category": "Seleções",
+    "crest": "/assets/crests/29.png",
+    "starter": false,
+    "league": "Seleção",
+    "price_cents": 90000,
+    "stats": {
+      "ovr": 83,
+      "atk": 83,
+      "mid": 81,
+      "def": 84,
+      "spd": 85
+    }
+  },
+  {
+    "index": 30,
+    "name": "Romania",
+    "abbr": "ROU",
+    "category": "Seleções",
+    "crest": "/assets/crests/30.png",
+    "starter": false,
+    "league": "Seleção",
+    "price_cents": 90000,
+    "stats": {
+      "ovr": 81,
+      "atk": 81,
+      "mid": 79,
+      "def": 84,
+      "spd": 83
+    }
+  },
+  {
+    "index": 31,
+    "name": "Russia",
+    "abbr": "RUS",
+    "category": "Seleções",
+    "crest": "/assets/crests/31.png",
+    "starter": false,
+    "league": "Seleção",
+    "price_cents": 90000,
+    "stats": {
+      "ovr": 84,
+      "atk": 86,
+      "mid": 83,
+      "def": 84,
+      "spd": 87
+    }
+  },
+  {
+    "index": 32,
+    "name": "Angola",
+    "abbr": "AGO",
+    "category": "Seleções",
+    "crest": "/assets/crests/32.png",
+    "starter": false,
+    "league": "Seleção",
+    "price_cents": 90000,
+    "stats": {
+      "ovr": 81,
+      "atk": 81,
+      "mid": 83,
+      "def": 82,
+      "spd": 81
+    }
+  },
+  {
+    "index": 33,
+    "name": "Ghana",
+    "abbr": "GHA",
+    "category": "Seleções",
+    "crest": "/assets/crests/33.png",
+    "starter": false,
+    "league": "Seleção",
+    "price_cents": 90000,
+    "stats": {
+      "ovr": 81,
+      "atk": 79,
+      "mid": 82,
+      "def": 78,
+      "spd": 79
+    }
+  },
+  {
+    "index": 34,
+    "name": "Camares",
+    "abbr": "CMR",
+    "category": "Seleções",
+    "crest": "/assets/crests/34.png",
+    "starter": false,
+    "league": "Seleção",
+    "price_cents": 90000,
+    "stats": {
+      "ovr": 84,
+      "atk": 81,
+      "mid": 82,
+      "def": 83,
+      "spd": 81
+    }
+  },
+  {
+    "index": 35,
+    "name": "Costa do Marfim",
+    "abbr": "CIV",
+    "category": "Seleções",
+    "crest": "/assets/crests/35.png",
+    "starter": false,
+    "league": "Seleção",
+    "price_cents": 90000,
+    "stats": {
+      "ovr": 84,
+      "atk": 81,
+      "mid": 81,
+      "def": 83,
+      "spd": 86
+    }
+  },
+  {
+    "index": 36,
+    "name": "Tunisia",
+    "abbr": "TUN",
+    "category": "Seleções",
+    "crest": "/assets/crests/36.png",
+    "starter": false,
+    "league": "Seleção",
+    "price_cents": 90000,
+    "stats": {
+      "ovr": 80,
+      "atk": 81,
+      "mid": 77,
+      "def": 81,
+      "spd": 77
+    }
+  },
+  {
+    "index": 37,
+    "name": "Togo",
+    "abbr": "TGO",
+    "category": "Seleções",
+    "crest": "/assets/crests/37.png",
+    "starter": false,
+    "league": "Seleção",
+    "price_cents": 90000,
+    "stats": {
+      "ovr": 84,
+      "atk": 85,
+      "mid": 84,
+      "def": 84,
+      "spd": 87
+    }
+  },
+  {
+    "index": 38,
+    "name": "Nigeria",
+    "abbr": "NGA",
+    "category": "Seleções",
+    "crest": "/assets/crests/38.png",
+    "starter": false,
+    "league": "Seleção",
+    "price_cents": 90000,
+    "stats": {
+      "ovr": 80,
+      "atk": 78,
+      "mid": 82,
+      "def": 77,
+      "spd": 77
+    }
+  },
+  {
+    "index": 39,
+    "name": "Africa do Sul",
+    "abbr": "ZAF",
+    "category": "Seleções",
+    "crest": "/assets/crests/39.png",
+    "starter": false,
+    "league": "Seleção",
+    "price_cents": 90000,
+    "stats": {
+      "ovr": 80,
+      "atk": 77,
+      "mid": 80,
+      "def": 78,
+      "spd": 80
+    }
+  },
+  {
+    "index": 40,
+    "name": "Estados Unidos",
+    "abbr": "USA",
+    "category": "Seleções",
+    "crest": "/assets/crests/40.png",
+    "starter": false,
+    "league": "Seleção",
+    "price_cents": 90000,
+    "stats": {
+      "ovr": 84,
+      "atk": 82,
+      "mid": 84,
+      "def": 85,
+      "spd": 82
+    }
+  },
+  {
+    "index": 41,
+    "name": "Costa Rica",
+    "abbr": "CRI",
+    "category": "Seleções",
+    "crest": "/assets/crests/41.png",
+    "starter": false,
+    "league": "Seleção",
+    "price_cents": 90000,
+    "stats": {
+      "ovr": 83,
+      "atk": 81,
+      "mid": 86,
+      "def": 82,
+      "spd": 84
+    }
+  },
+  {
+    "index": 42,
+    "name": "Mexico",
+    "abbr": "MEX",
+    "category": "Seleções",
+    "crest": "/assets/crests/42.png",
+    "starter": false,
+    "league": "Seleção",
+    "price_cents": 90000,
+    "stats": {
+      "ovr": 84,
+      "atk": 83,
+      "mid": 85,
+      "def": 85,
+      "spd": 83
+    }
+  },
+  {
+    "index": 43,
+    "name": "Trinidad & Tobago",
+    "abbr": "TTO",
+    "category": "Seleções",
+    "crest": "/assets/crests/43.png",
+    "starter": false,
+    "league": "Seleção",
+    "price_cents": 90000,
+    "stats": {
+      "ovr": 81,
+      "atk": 81,
+      "mid": 80,
+      "def": 81,
+      "spd": 82
+    }
+  },
+  {
+    "index": 44,
+    "name": "Argentina",
+    "abbr": "ARG",
+    "category": "Seleções",
+    "crest": "/assets/crests/44.png",
+    "starter": false,
+    "league": "Seleção",
+    "price_cents": 260000,
+    "stats": {
+      "ovr": 84,
+      "atk": 86,
+      "mid": 81,
+      "def": 81,
+      "spd": 86
+    }
+  },
+  {
+    "index": 45,
+    "name": "Uruguay",
+    "abbr": "URY",
+    "category": "Seleções",
+    "crest": "/assets/crests/45.png",
+    "starter": false,
+    "league": "Seleção",
+    "price_cents": 90000,
+    "stats": {
+      "ovr": 80,
+      "atk": 77,
+      "mid": 81,
+      "def": 82,
+      "spd": 80
+    }
+  },
+  {
+    "index": 46,
+    "name": "Ecuador",
+    "abbr": "ECU",
+    "category": "Seleções",
+    "crest": "/assets/crests/46.png",
+    "starter": false,
+    "league": "Seleção",
+    "price_cents": 90000,
+    "stats": {
+      "ovr": 81,
+      "atk": 82,
+      "mid": 81,
+      "def": 81,
+      "spd": 78
+    }
+  },
+  {
+    "index": 47,
+    "name": "Colombia",
+    "abbr": "COL",
+    "category": "Seleções",
+    "crest": "/assets/crests/47.png",
+    "starter": false,
+    "league": "Seleção",
+    "price_cents": 90000,
+    "stats": {
+      "ovr": 82,
+      "atk": 82,
+      "mid": 79,
+      "def": 82,
+      "spd": 83
+    }
+  },
+  {
+    "index": 48,
+    "name": "Chile",
+    "abbr": "CHL",
+    "category": "Seleções",
+    "crest": "/assets/crests/48.png",
+    "starter": false,
+    "league": "Seleção",
+    "price_cents": 90000,
+    "stats": {
+      "ovr": 80,
+      "atk": 83,
+      "mid": 77,
+      "def": 79,
+      "spd": 79
+    }
+  },
+  {
+    "index": 49,
+    "name": "Paraguay",
+    "abbr": "PRY",
+    "category": "Seleções",
+    "crest": "/assets/crests/49.png",
+    "starter": false,
+    "league": "Seleção",
+    "price_cents": 90000,
+    "stats": {
+      "ovr": 80,
+      "atk": 82,
+      "mid": 77,
+      "def": 78,
+      "spd": 82
+    }
+  },
+  {
+    "index": 50,
+    "name": "Brasil",
+    "abbr": "BRA",
+    "category": "Seleções",
+    "crest": "/assets/crests/50.png",
+    "starter": false,
+    "league": "Seleção",
+    "price_cents": 320000,
+    "stats": {
+      "ovr": 83,
+      "atk": 85,
+      "mid": 86,
+      "def": 86,
+      "spd": 86
+    }
+  },
+  {
+    "index": 51,
+    "name": "Peru",
+    "abbr": "PER",
+    "category": "Seleções",
+    "crest": "/assets/crests/51.png",
+    "starter": false,
+    "league": "Seleção",
+    "price_cents": 90000,
+    "stats": {
+      "ovr": 82,
+      "atk": 81,
+      "mid": 84,
+      "def": 81,
+      "spd": 85
+    }
+  },
+  {
+    "index": 52,
+    "name": "Iran",
+    "abbr": "IRN",
+    "category": "Seleções",
+    "crest": "/assets/crests/52.png",
+    "starter": false,
+    "league": "Seleção",
+    "price_cents": 90000,
+    "stats": {
+      "ovr": 83,
+      "atk": 82,
+      "mid": 85,
+      "def": 86,
+      "spd": 81
+    }
+  },
+  {
+    "index": 53,
+    "name": "Korea",
+    "abbr": "KOR",
+    "category": "Seleções",
+    "crest": "/assets/crests/53.png",
+    "starter": false,
+    "league": "Seleção",
+    "price_cents": 90000,
+    "stats": {
+      "ovr": 82,
+      "atk": 79,
+      "mid": 80,
+      "def": 82,
+      "spd": 82
+    }
+  },
+  {
+    "index": 54,
+    "name": "Arabia Saudita",
+    "abbr": "SAU",
+    "category": "Seleções",
+    "crest": "/assets/crests/54.png",
+    "starter": false,
+    "league": "Seleção",
+    "price_cents": 90000,
+    "stats": {
+      "ovr": 80,
+      "atk": 82,
+      "mid": 79,
+      "def": 77,
+      "spd": 78
+    }
+  },
+  {
+    "index": 55,
+    "name": "Japo",
+    "abbr": "JPN",
+    "category": "Seleções",
+    "crest": "/assets/crests/55.png",
+    "starter": false,
+    "league": "Seleção",
+    "price_cents": 90000,
+    "stats": {
+      "ovr": 84,
+      "atk": 86,
+      "mid": 81,
+      "def": 85,
+      "spd": 87
+    }
+  },
+  {
+    "index": 56,
+    "name": "Australia",
+    "abbr": "AUS",
+    "category": "Seleções",
+    "crest": "/assets/crests/56.png",
+    "starter": false,
+    "league": "Seleção",
+    "price_cents": 90000,
+    "stats": {
+      "ovr": 84,
+      "atk": 83,
+      "mid": 83,
+      "def": 87,
+      "spd": 82
+    }
+  },
+  {
+    "index": 57,
+    "name": "Classic Italy",
+    "abbr": "CIT",
+    "category": "Clássicos",
+    "crest": "/assets/crests/57.png",
+    "starter": false,
+    "league": "Lendas",
+    "price_cents": 450000,
+    "stats": {
+      "ovr": 92,
+      "atk": 94,
+      "mid": 91,
+      "def": 91,
+      "spd": 91
+    }
+  },
+  {
+    "index": 58,
+    "name": "Classic England",
+    "abbr": "CEN",
+    "category": "Clássicos",
+    "crest": "/assets/crests/58.png",
+    "starter": false,
+    "league": "Lendas",
+    "price_cents": 450000,
+    "stats": {
+      "ovr": 92,
+      "atk": 90,
+      "mid": 92,
+      "def": 94,
+      "spd": 92
+    }
+  },
+  {
+    "index": 59,
+    "name": "Classic Holland",
+    "abbr": "CNL",
+    "category": "Clássicos",
+    "crest": "/assets/crests/59.png",
+    "starter": false,
+    "league": "Lendas",
+    "price_cents": 450000,
+    "stats": {
+      "ovr": 95,
+      "atk": 96,
+      "mid": 97,
+      "def": 92,
+      "spd": 92
+    }
+  },
+  {
+    "index": 60,
+    "name": "Classic Germany",
+    "abbr": "CGE",
+    "category": "Clássicos",
+    "crest": "/assets/crests/60.png",
+    "starter": false,
+    "league": "Lendas",
+    "price_cents": 450000,
+    "stats": {
+      "ovr": 94,
+      "atk": 97,
+      "mid": 94,
+      "def": 93,
+      "spd": 92
+    }
+  },
+  {
+    "index": 61,
+    "name": "Classic France",
+    "abbr": "CFR",
+    "category": "Clássicos",
+    "crest": "/assets/crests/61.png",
+    "starter": false,
+    "league": "Lendas",
+    "price_cents": 450000,
+    "stats": {
+      "ovr": 92,
+      "atk": 93,
+      "mid": 91,
+      "def": 92,
+      "spd": 95
+    }
+  },
+  {
+    "index": 62,
+    "name": "Classic Argentina",
+    "abbr": "CAR",
+    "category": "Clássicos",
+    "crest": "/assets/crests/62.png",
+    "starter": false,
+    "league": "Lendas",
+    "price_cents": 450000,
+    "stats": {
+      "ovr": 92,
+      "atk": 92,
+      "mid": 92,
+      "def": 91,
+      "spd": 93
+    }
+  },
+  {
+    "index": 63,
+    "name": "Selecao Sub - 20",
+    "abbr": "BRA",
+    "category": "Clássicos",
+    "crest": "/assets/crests/63.png",
+    "starter": false,
+    "league": "Lendas",
+    "price_cents": 450000,
+    "stats": {
+      "ovr": 93,
+      "atk": 96,
+      "mid": 90,
+      "def": 92,
+      "spd": 92
+    }
+  },
+  {
+    "index": 64,
+    "name": "Arsenal",
+    "abbr": "ARS",
+    "category": "Clubes",
+    "crest": "/assets/crests/64.png?v=3",
+    "starter": false,
+    "price_cents": 220000,
+    "league": "Elite",
+    "stats": {
+      "ovr": 85,
+      "atk": 86,
+      "mid": 82,
+      "def": 82,
+      "spd": 83
+    }
+  },
+  {
+    "index": 65,
+    "name": "Aston Villa",
+    "abbr": "AST",
+    "category": "Clubes",
+    "crest": "/assets/crests/65.png",
+    "starter": false,
+    "league": "Liga",
+    "price_cents": 48000,
+    "stats": {
+      "ovr": 73,
+      "atk": 71,
+      "mid": 73,
+      "def": 71,
+      "spd": 73
+    }
+  },
+  {
+    "index": 66,
+    "name": "Wigan Atl.",
+    "abbr": "WIG",
+    "category": "Clubes",
+    "crest": "/assets/crests/66.png",
+    "starter": false,
+    "league": "Liga",
+    "price_cents": 48000,
+    "stats": {
+      "ovr": 73,
+      "atk": 73,
+      "mid": 75,
+      "def": 70,
+      "spd": 73
+    }
+  },
+  {
+    "index": 67,
+    "name": "West Bromich Albion",
+    "abbr": "WBA",
+    "category": "Clubes",
+    "crest": "/assets/crests/67.png",
+    "starter": false,
+    "league": "Liga",
+    "price_cents": 48000,
+    "stats": {
+      "ovr": 76,
+      "atk": 77,
+      "mid": 75,
+      "def": 78,
+      "spd": 76
+    }
+  },
+  {
+    "index": 68,
+    "name": "West Ham United",
+    "abbr": "WHU",
+    "category": "Clubes",
+    "crest": "/assets/crests/68.png",
+    "starter": false,
+    "league": "Liga",
+    "price_cents": 48000,
+    "stats": {
+      "ovr": 73,
+      "atk": 72,
+      "mid": 71,
+      "def": 75,
+      "spd": 73
+    }
+  },
+  {
+    "index": 69,
+    "name": "Everton",
+    "abbr": "EVE",
+    "category": "Clubes",
+    "crest": "/assets/crests/69.png",
+    "starter": false,
+    "league": "Liga",
+    "price_cents": 48000,
+    "stats": {
+      "ovr": 76,
+      "atk": 76,
+      "mid": 74,
+      "def": 79,
+      "spd": 74
+    }
+  },
+  {
+    "index": 70,
+    "name": "Sunderland",
+    "abbr": "SUN",
+    "category": "Clubes",
+    "crest": "/assets/crests/70.png?v=3",
+    "starter": false,
+    "league": "Liga",
+    "price_cents": 48000,
+    "stats": {
+      "ovr": 74,
+      "atk": 72,
+      "mid": 71,
+      "def": 71,
+      "spd": 73
+    }
+  },
+  {
+    "index": 71,
+    "name": "Chelsea",
+    "abbr": "CHE",
+    "category": "Clubes",
+    "crest": "/assets/crests/71.png?v=3",
+    "starter": false,
+    "price_cents": 240000,
+    "league": "Elite",
+    "stats": {
+      "ovr": 88,
+      "atk": 86,
+      "mid": 86,
+      "def": 91,
+      "spd": 91
+    }
+  },
+  {
+    "index": 72,
+    "name": "Charlton Athletic",
+    "abbr": "CHA",
+    "category": "Clubes",
+    "crest": "/assets/crests/72.png",
+    "starter": false,
+    "league": "Liga",
+    "price_cents": 48000,
+    "stats": {
+      "ovr": 73,
+      "atk": 76,
+      "mid": 71,
+      "def": 75,
+      "spd": 73
+    }
+  },
+  {
+    "index": 73,
+    "name": "Tottenham H.",
+    "abbr": "TOT",
+    "category": "Clubes",
+    "crest": "/assets/crests/73.png",
+    "starter": false,
+    "price_cents": 130000,
+    "league": "Elite",
+    "stats": {
+      "ovr": 85,
+      "atk": 83,
+      "mid": 86,
+      "def": 85,
+      "spd": 85
+    }
+  },
+  {
+    "index": 74,
+    "name": "Newcastle United",
+    "abbr": "NEW",
+    "category": "Clubes",
+    "crest": "/assets/crests/74.png",
+    "starter": false,
+    "league": "Liga",
+    "price_cents": 48000,
+    "stats": {
+      "ovr": 74,
+      "atk": 72,
+      "mid": 72,
+      "def": 71,
+      "spd": 71
+    }
+  },
+  {
+    "index": 75,
+    "name": "Birmingham City",
+    "abbr": "BIR",
+    "category": "Clubes",
+    "crest": "/assets/crests/75.png",
+    "starter": false,
+    "league": "Liga",
+    "price_cents": 48000,
+    "stats": {
+      "ovr": 75,
+      "atk": 74,
+      "mid": 72,
+      "def": 74,
+      "spd": 73
+    }
+  },
+  {
+    "index": 76,
+    "name": "Blackburn Rovers",
+    "abbr": "BRV",
+    "category": "Clubes",
+    "crest": "/assets/crests/76.png",
+    "starter": false,
+    "league": "Liga",
+    "price_cents": 48000,
+    "stats": {
+      "ovr": 76,
+      "atk": 78,
+      "mid": 76,
+      "def": 73,
+      "spd": 73
+    }
+  },
+  {
+    "index": 77,
+    "name": "Fulham",
+    "abbr": "FAL",
+    "category": "Clubes",
+    "crest": "/assets/crests/77.png",
+    "starter": false,
+    "league": "Liga",
+    "price_cents": 48000,
+    "stats": {
+      "ovr": 74,
+      "atk": 73,
+      "mid": 72,
+      "def": 76,
+      "spd": 73
+    }
+  },
+  {
+    "index": 78,
+    "name": "Portsmouth",
+    "abbr": "POM",
+    "category": "Clubes",
+    "crest": "/assets/crests/78.png?v=3",
+    "starter": false,
+    "league": "Liga",
+    "price_cents": 48000,
+    "stats": {
+      "ovr": 74,
+      "atk": 73,
+      "mid": 77,
+      "def": 72,
+      "spd": 75
+    }
+  },
+  {
+    "index": 79,
+    "name": "Bolton W.",
+    "abbr": "BOL",
+    "category": "Clubes",
+    "crest": "/assets/crests/79.png",
+    "starter": false,
+    "league": "Liga",
+    "price_cents": 48000,
+    "stats": {
+      "ovr": 76,
+      "atk": 77,
+      "mid": 78,
+      "def": 76,
+      "spd": 76
+    }
+  },
+  {
+    "index": 80,
+    "name": "Manchester City",
+    "abbr": "MCR",
+    "category": "Clubes",
+    "crest": "/assets/crests/80.png",
+    "starter": false,
+    "price_cents": 150000,
+    "league": "Elite",
+    "stats": {
+      "ovr": 87,
+      "atk": 85,
+      "mid": 89,
+      "def": 88,
+      "spd": 84
+    }
+  },
+  {
+    "index": 81,
+    "name": "Manchester United",
+    "abbr": "MAN",
+    "category": "Clubes",
+    "crest": "/assets/crests/81.png",
+    "starter": false,
+    "price_cents": 250000,
+    "league": "Elite",
+    "stats": {
+      "ovr": 89,
+      "atk": 92,
+      "mid": 87,
+      "def": 86,
+      "spd": 87
+    }
+  },
+  {
+    "index": 82,
+    "name": "Middelsbrough",
+    "abbr": "MID",
+    "category": "Clubes",
+    "crest": "/assets/crests/82.png",
+    "starter": false,
+    "league": "Liga",
+    "price_cents": 48000,
+    "stats": {
+      "ovr": 77,
+      "atk": 79,
+      "mid": 77,
+      "def": 78,
+      "spd": 79
+    }
+  },
+  {
+    "index": 83,
+    "name": "Liverpool",
+    "abbr": "LIV",
+    "category": "Clubes",
+    "crest": "/assets/crests/83.png?v=3",
+    "starter": false,
+    "price_cents": 220000,
+    "league": "Elite",
+    "stats": {
+      "ovr": 87,
+      "atk": 84,
+      "mid": 85,
+      "def": 86,
+      "spd": 87
+    }
+  },
+  {
+    "index": 84,
+    "name": "Figueirense",
+    "abbr": "FIG",
+    "category": "Clubes",
+    "crest": "/assets/crests/84.png",
+    "starter": false,
+    "league": "Série A",
+    "price_cents": 70000,
+    "stats": {
+      "ovr": 80,
+      "atk": 81,
+      "mid": 81,
+      "def": 82,
+      "spd": 83
+    }
+  },
+  {
+    "index": 85,
+    "name": "Botafogo",
+    "abbr": "BOT",
+    "category": "Clubes",
+    "crest": "/assets/crests/85.png?v=3",
+    "starter": false,
+    "price_cents": 90000,
+    "league": "Série A",
+    "stats": {
+      "ovr": 81,
+      "atk": 82,
+      "mid": 82,
+      "def": 82,
+      "spd": 81
+    }
+  },
+  {
+    "index": 86,
+    "name": "Atletico MG",
+    "abbr": "CAM",
+    "category": "Clubes",
+    "crest": "/assets/crests/86.png",
+    "starter": false,
+    "price_cents": 110000,
+    "league": "Série A",
+    "stats": {
+      "ovr": 81,
+      "atk": 79,
+      "mid": 84,
+      "def": 84,
+      "spd": 81
+    }
+  },
+  {
+    "index": 87,
+    "name": "Cruzeiro",
+    "abbr": "CRZ",
+    "category": "Clubes",
+    "crest": "/assets/crests/87.png",
+    "starter": false,
+    "price_cents": 115000,
+    "league": "Série A",
+    "stats": {
+      "ovr": 80,
+      "atk": 82,
+      "mid": 80,
+      "def": 79,
+      "spd": 83
+    }
+  },
+  {
+    "index": 88,
+    "name": "Sport Recife",
+    "abbr": "SPO",
+    "category": "Clubes",
+    "crest": "/assets/crests/88.png",
+    "starter": false,
+    "league": "Série A",
+    "price_cents": 70000,
+    "stats": {
+      "ovr": 82,
+      "atk": 82,
+      "mid": 85,
+      "def": 80,
+      "spd": 80
+    }
+  },
+  {
+    "index": 89,
+    "name": "Flamengo",
+    "abbr": "FLA",
+    "category": "Clubes",
+    "crest": "/assets/crests/89.png",
+    "starter": false,
+    "price_cents": 150000,
+    "league": "Série A",
+    "stats": {
+      "ovr": 80,
+      "atk": 78,
+      "mid": 81,
+      "def": 78,
+      "spd": 83
+    }
+  },
+  {
+    "index": 90,
+    "name": "Portuguesa",
+    "abbr": "POR",
+    "category": "Clubes",
+    "crest": "/assets/crests/90.png",
+    "starter": true,
+    "league": "Série B",
+    "price_cents": 18000,
+    "stats": {
+      "ovr": 70,
+      "atk": 68,
+      "mid": 69,
+      "def": 73,
+      "spd": 69
+    }
+  },
+  {
+    "index": 91,
+    "name": "Atletico PR",
+    "abbr": "ATP",
+    "category": "Clubes",
+    "crest": "/assets/crests/91.png",
+    "starter": false,
+    "league": "Série A",
+    "price_cents": 70000,
+    "stats": {
+      "ovr": 81,
+      "atk": 79,
+      "mid": 82,
+      "def": 78,
+      "spd": 79
+    }
+  },
+  {
+    "index": 92,
+    "name": "Goias",
+    "abbr": "GOI",
+    "category": "Clubes",
+    "crest": "/assets/crests/92.png?v=3",
+    "starter": false,
+    "league": "Série A",
+    "price_cents": 70000,
+    "stats": {
+      "ovr": 82,
+      "atk": 79,
+      "mid": 80,
+      "def": 82,
+      "spd": 84
+    }
+  },
+  {
+    "index": 93,
+    "name": "Gremio",
+    "abbr": "GRE",
+    "category": "Clubes",
+    "crest": "/assets/crests/93.png",
+    "starter": false,
+    "price_cents": 110000,
+    "league": "Série A",
+    "stats": {
+      "ovr": 80,
+      "atk": 78,
+      "mid": 80,
+      "def": 78,
+      "spd": 78
+    }
+  },
+  {
+    "index": 94,
+    "name": "Internacional",
+    "abbr": "INT",
+    "category": "Clubes",
+    "crest": "/assets/crests/94.png",
+    "starter": false,
+    "price_cents": 115000,
+    "league": "Série A",
+    "stats": {
+      "ovr": 80,
+      "atk": 78,
+      "mid": 78,
+      "def": 79,
+      "spd": 77
+    }
+  },
+  {
+    "index": 95,
+    "name": "Palmeiras",
+    "abbr": "PAL",
+    "category": "Clubes",
+    "crest": "/assets/crests/95.png",
+    "starter": false,
+    "price_cents": 135000,
+    "league": "Série A",
+    "stats": {
+      "ovr": 78,
+      "atk": 75,
+      "mid": 75,
+      "def": 80,
+      "spd": 81
+    }
+  },
+  {
+    "index": 96,
+    "name": "Coritiba",
+    "abbr": "COR",
+    "category": "Clubes",
+    "crest": "/assets/crests/96.png",
+    "starter": false,
+    "league": "Série A",
+    "price_cents": 70000,
+    "stats": {
+      "ovr": 81,
+      "atk": 81,
+      "mid": 82,
+      "def": 78,
+      "spd": 78
+    }
+  },
+  {
+    "index": 97,
+    "name": "Vitoria",
+    "abbr": "VIT",
+    "category": "Clubes",
+    "crest": "/assets/crests/97.png",
+    "starter": false,
+    "league": "Série A",
+    "price_cents": 70000,
+    "stats": {
+      "ovr": 80,
+      "atk": 80,
+      "mid": 81,
+      "def": 82,
+      "spd": 82
+    }
+  },
+  {
+    "index": 98,
+    "name": "Santos",
+    "abbr": "SFC",
+    "category": "Clubes",
+    "crest": "/assets/crests/98.png?v=2",
+    "starter": false,
+    "price_cents": 120000,
+    "league": "Série A",
+    "stats": {
+      "ovr": 81,
+      "atk": 80,
+      "mid": 78,
+      "def": 84,
+      "spd": 81
+    }
+  },
+  {
+    "index": 99,
+    "name": "Nautico",
+    "abbr": "NAU",
+    "category": "Clubes",
+    "crest": "/assets/crests/99.png",
+    "starter": true,
+    "league": "Série B",
+    "price_cents": 22000,
+    "stats": {
+      "ovr": 70,
+      "atk": 72,
+      "mid": 73,
+      "def": 68,
+      "spd": 70
+    }
+  },
+  {
+    "index": 100,
+    "name": "Vasco",
+    "abbr": "VAS",
+    "category": "Clubes",
+    "crest": "/assets/crests/100.png",
+    "starter": false,
+    "price_cents": 100000,
+    "league": "Série A",
+    "stats": {
+      "ovr": 78,
+      "atk": 75,
+      "mid": 78,
+      "def": 78,
+      "spd": 78
+    }
+  },
+  {
+    "index": 101,
+    "name": "Sao Paulo",
+    "abbr": "SPO",
+    "category": "Clubes",
+    "crest": "/assets/crests/101.png?v=2",
+    "starter": false,
+    "price_cents": 145000,
+    "league": "Série A",
+    "stats": {
+      "ovr": 79,
+      "atk": 81,
+      "mid": 81,
+      "def": 76,
+      "spd": 79
+    }
+  },
+  {
+    "index": 102,
+    "name": "Fluminense",
+    "abbr": "FLU",
+    "category": "Clubes",
+    "crest": "/assets/crests/102.png",
+    "starter": false,
+    "price_cents": 110000,
+    "league": "Série A",
+    "stats": {
+      "ovr": 79,
+      "atk": 80,
+      "mid": 82,
+      "def": 78,
+      "spd": 82
+    }
+  },
+  {
+    "index": 103,
+    "name": "Corinthians",
+    "abbr": "COR",
+    "category": "Clubes",
+    "crest": "/assets/crests/103.png",
+    "starter": false,
+    "price_cents": 135000,
+    "league": "Série A",
+    "stats": {
+      "ovr": 78,
+      "atk": 80,
+      "mid": 79,
+      "def": 80,
+      "spd": 80
+    }
+  },
+  {
+    "index": 104,
+    "name": "Eintracht Frankfurt",
+    "abbr": "EFN",
+    "category": "Clubes",
+    "crest": "/assets/crests/104.png",
+    "starter": false,
+    "league": "Liga",
+    "price_cents": 48000,
+    "stats": {
+      "ovr": 76,
+      "atk": 74,
+      "mid": 77,
+      "def": 77,
+      "spd": 77
+    }
+  },
+  {
+    "index": 105,
+    "name": "Arminia Bielefeld",
+    "abbr": "ABD",
+    "category": "Clubes",
+    "crest": "/assets/crests/105.png",
+    "starter": false,
+    "league": "Liga",
+    "price_cents": 48000,
+    "stats": {
+      "ovr": 76,
+      "atk": 78,
+      "mid": 79,
+      "def": 76,
+      "spd": 73
+    }
+  },
+  {
+    "index": 106,
+    "name": "Werder Bremen",
+    "abbr": "WBM",
+    "category": "Clubes",
+    "crest": "/assets/crests/106.png",
+    "starter": false,
+    "league": "Liga",
+    "price_cents": 48000,
+    "stats": {
+      "ovr": 76,
+      "atk": 76,
+      "mid": 75,
+      "def": 77,
+      "spd": 76
+    }
+  },
+  {
+    "index": 107,
+    "name": "Wolfsburg",
+    "abbr": "WFB",
+    "category": "Clubes",
+    "crest": "/assets/crests/107.png",
+    "starter": false,
+    "league": "Liga",
+    "price_cents": 48000,
+    "stats": {
+      "ovr": 76,
+      "atk": 75,
+      "mid": 75,
+      "def": 77,
+      "spd": 73
+    }
+  },
+  {
+    "index": 108,
+    "name": "1FC Kaiserlautern",
+    "abbr": "KAI",
+    "category": "Clubes",
+    "crest": "/assets/crests/108.png",
+    "starter": false,
+    "league": "Liga",
+    "price_cents": 48000,
+    "stats": {
+      "ovr": 75,
+      "atk": 75,
+      "mid": 77,
+      "def": 77,
+      "spd": 77
+    }
+  },
+  {
+    "index": 109,
+    "name": "FC Nurnberg",
+    "abbr": "1FC",
+    "category": "Clubes",
+    "crest": "/assets/crests/109.png",
+    "starter": false,
+    "league": "Liga",
+    "price_cents": 48000,
+    "stats": {
+      "ovr": 75,
+      "atk": 78,
+      "mid": 76,
+      "def": 72,
+      "spd": 74
+    }
+  },
+  {
+    "index": 110,
+    "name": "Schalke 04",
+    "abbr": "SCH",
+    "category": "Clubes",
+    "crest": "/assets/crests/110.png",
+    "starter": false,
+    "league": "Liga",
+    "price_cents": 48000,
+    "stats": {
+      "ovr": 77,
+      "atk": 76,
+      "mid": 80,
+      "def": 76,
+      "spd": 75
+    }
+  },
+  {
+    "index": 111,
+    "name": "VfB Stuttgart",
+    "abbr": "VFB",
+    "category": "Clubes",
+    "crest": "/assets/crests/111.png",
+    "starter": false,
+    "league": "Liga",
+    "price_cents": 48000,
+    "stats": {
+      "ovr": 76,
+      "atk": 78,
+      "mid": 75,
+      "def": 75,
+      "spd": 78
+    }
+  },
+  {
+    "index": 112,
+    "name": "MSV Duisburg",
+    "abbr": "MSV",
+    "category": "Clubes",
+    "crest": "/assets/crests/112.png",
+    "starter": false,
+    "league": "Liga",
+    "price_cents": 48000,
+    "stats": {
+      "ovr": 75,
+      "atk": 72,
+      "mid": 74,
+      "def": 76,
+      "spd": 78
+    }
+  },
+  {
+    "index": 113,
+    "name": "FC Nurnberg",
+    "abbr": "FCN",
+    "category": "Clubes",
+    "crest": "/assets/crests/113.png",
+    "starter": false,
+    "league": "Liga",
+    "price_cents": 48000,
+    "stats": {
+      "ovr": 73,
+      "atk": 75,
+      "mid": 73,
+      "def": 72,
+      "spd": 73
+    }
+  },
+  {
+    "index": 114,
+    "name": "Bayern Munich",
+    "abbr": "BMN",
+    "category": "Clubes",
+    "crest": "/assets/crests/114.png",
+    "starter": false,
+    "price_cents": 230000,
+    "league": "Elite",
+    "stats": {
+      "ovr": 86,
+      "atk": 85,
+      "mid": 84,
+      "def": 83,
+      "spd": 88
+    }
+  },
+  {
+    "index": 115,
+    "name": "Bayer Leverkusen",
+    "abbr": "BLV",
+    "category": "Clubes",
+    "crest": "/assets/crests/115.png",
+    "starter": false,
+    "league": "Liga",
+    "price_cents": 48000,
+    "stats": {
+      "ovr": 74,
+      "atk": 71,
+      "mid": 77,
+      "def": 73,
+      "spd": 76
+    }
+  },
+  {
+    "index": 116,
+    "name": "Hannover",
+    "abbr": "HAN",
+    "category": "Clubes",
+    "crest": "/assets/crests/116.png",
+    "starter": false,
+    "league": "Liga",
+    "price_cents": 48000,
+    "stats": {
+      "ovr": 77,
+      "atk": 74,
+      "mid": 74,
+      "def": 78,
+      "spd": 75
+    }
+  },
+  {
+    "index": 117,
+    "name": "Hamburg SV",
+    "abbr": "HAM",
+    "category": "Clubes",
+    "crest": "/assets/crests/117.png",
+    "starter": false,
+    "league": "Liga",
+    "price_cents": 48000,
+    "stats": {
+      "ovr": 76,
+      "atk": 79,
+      "mid": 74,
+      "def": 77,
+      "spd": 78
+    }
+  },
+  {
+    "index": 118,
+    "name": "Hertha Berlin",
+    "abbr": "HBE",
+    "category": "Clubes",
+    "crest": "/assets/crests/118.png",
+    "starter": false,
+    "league": "Liga",
+    "price_cents": 48000,
+    "stats": {
+      "ovr": 75,
+      "atk": 77,
+      "mid": 74,
+      "def": 72,
+      "spd": 77
+    }
+  },
+  {
+    "index": 119,
+    "name": "Borussia Dortmund",
+    "abbr": "BDO",
+    "category": "Clubes",
+    "crest": "/assets/crests/119.png",
+    "starter": false,
+    "price_cents": 150000,
+    "league": "Elite",
+    "stats": {
+      "ovr": 85,
+      "atk": 84,
+      "mid": 83,
+      "def": 83,
+      "spd": 84
+    }
+  },
+  {
+    "index": 120,
+    "name": "B. Monchen",
+    "abbr": "BOM",
+    "category": "Clubes",
+    "crest": "/assets/crests/120.png",
+    "starter": false,
+    "league": "Liga",
+    "price_cents": 48000,
+    "stats": {
+      "ovr": 75,
+      "atk": 73,
+      "mid": 78,
+      "def": 72,
+      "spd": 75
+    }
+  },
+  {
+    "index": 121,
+    "name": "Mainz",
+    "abbr": "MAZ",
+    "category": "Clubes",
+    "crest": "/assets/crests/121.png?v=3",
+    "starter": false,
+    "league": "Liga",
+    "price_cents": 48000,
+    "stats": {
+      "ovr": 73,
+      "atk": 70,
+      "mid": 72,
+      "def": 75,
+      "spd": 74
+    }
+  },
+  {
+    "index": 122,
+    "name": "Ascoli",
+    "abbr": "ASC",
+    "category": "Clubes",
+    "crest": "/assets/crests/122.png",
+    "starter": false,
+    "league": "Liga",
+    "price_cents": 48000,
+    "stats": {
+      "ovr": 76,
+      "atk": 76,
+      "mid": 77,
+      "def": 75,
+      "spd": 75
+    }
+  },
+  {
+    "index": 123,
+    "name": "Inter Milan",
+    "abbr": "INT",
+    "category": "Clubes",
+    "crest": "/assets/crests/123.png",
+    "starter": false,
+    "price_cents": 230000,
+    "league": "Elite",
+    "stats": {
+      "ovr": 85,
+      "atk": 84,
+      "mid": 83,
+      "def": 83,
+      "spd": 86
+    }
+  },
+  {
+    "index": 124,
+    "name": "Udinese",
+    "abbr": "UDI",
+    "category": "Clubes",
+    "crest": "/assets/crests/124.png",
+    "starter": false,
+    "league": "Liga",
+    "price_cents": 48000,
+    "stats": {
+      "ovr": 77,
+      "atk": 76,
+      "mid": 74,
+      "def": 80,
+      "spd": 78
+    }
+  },
+  {
+    "index": 125,
+    "name": "Empoli",
+    "abbr": "EMP",
+    "category": "Clubes",
+    "crest": "/assets/crests/125.png?v=3",
+    "starter": false,
+    "league": "Liga",
+    "price_cents": 48000,
+    "stats": {
+      "ovr": 76,
+      "atk": 77,
+      "mid": 78,
+      "def": 73,
+      "spd": 73
+    }
+  },
+  {
+    "index": 126,
+    "name": "Cagliari",
+    "abbr": "CLE",
+    "category": "Clubes",
+    "crest": "/assets/crests/126.png?v=3",
+    "starter": false,
+    "league": "Liga",
+    "price_cents": 48000,
+    "stats": {
+      "ovr": 74,
+      "atk": 77,
+      "mid": 74,
+      "def": 76,
+      "spd": 72
+    }
+  },
+  {
+    "index": 127,
+    "name": "Chievo",
+    "abbr": "CHI",
+    "category": "Clubes",
+    "crest": "/assets/crests/127.png",
+    "starter": false,
+    "league": "Liga",
+    "price_cents": 48000,
+    "stats": {
+      "ovr": 73,
+      "atk": 73,
+      "mid": 74,
+      "def": 76,
+      "spd": 73
+    }
+  },
+  {
+    "index": 128,
+    "name": "Sampdoria",
+    "abbr": "SAM",
+    "category": "Clubes",
+    "crest": "/assets/crests/128.png",
+    "starter": false,
+    "league": "Liga",
+    "price_cents": 48000,
+    "stats": {
+      "ovr": 77,
+      "atk": 80,
+      "mid": 75,
+      "def": 79,
+      "spd": 77
+    }
+  },
+  {
+    "index": 129,
+    "name": "Siena",
+    "abbr": "SIE",
+    "category": "Clubes",
+    "crest": "/assets/crests/129.png?v=3",
+    "starter": false,
+    "league": "Liga",
+    "price_cents": 48000,
+    "stats": {
+      "ovr": 73,
+      "atk": 74,
+      "mid": 71,
+      "def": 75,
+      "spd": 70
+    }
+  },
+  {
+    "index": 130,
+    "name": "Treviso",
+    "abbr": "TRE",
+    "category": "Clubes",
+    "crest": "/assets/crests/130.png?v=3",
+    "starter": false,
+    "league": "Liga",
+    "price_cents": 48000,
+    "stats": {
+      "ovr": 75,
+      "atk": 72,
+      "mid": 77,
+      "def": 77,
+      "spd": 72
+    }
+  },
+  {
+    "index": 131,
+    "name": "Parma",
+    "abbr": "PAR",
+    "category": "Clubes",
+    "crest": "/assets/crests/131.png?v=3",
+    "starter": false,
+    "league": "Liga",
+    "price_cents": 48000,
+    "stats": {
+      "ovr": 75,
+      "atk": 76,
+      "mid": 76,
+      "def": 76,
+      "spd": 73
+    }
+  },
+  {
+    "index": 132,
+    "name": "Palermo",
+    "abbr": "PAL",
+    "category": "Clubes",
+    "crest": "/assets/crests/132.png?v=3",
+    "starter": false,
+    "league": "Liga",
+    "price_cents": 48000,
+    "stats": {
+      "ovr": 73,
+      "atk": 75,
+      "mid": 76,
+      "def": 73,
+      "spd": 76
+    }
+  },
+  {
+    "index": 133,
+    "name": "Fiorentina",
+    "abbr": "FIO",
+    "category": "Clubes",
+    "crest": "/assets/crests/133.png",
+    "starter": false,
+    "league": "Liga",
+    "price_cents": 48000,
+    "stats": {
+      "ovr": 74,
+      "atk": 73,
+      "mid": 71,
+      "def": 75,
+      "spd": 71
+    }
+  },
+  {
+    "index": 134,
+    "name": "A C Milan",
+    "abbr": "ACM",
+    "category": "Clubes",
+    "crest": "/assets/crests/134.png",
+    "starter": false,
+    "price_cents": 240000,
+    "league": "Elite",
+    "stats": {
+      "ovr": 84,
+      "atk": 84,
+      "mid": 85,
+      "def": 85,
+      "spd": 84
+    }
+  },
+  {
+    "index": 135,
+    "name": "Messina",
+    "abbr": "MES",
+    "category": "Clubes",
+    "crest": "/assets/crests/135.png",
+    "starter": false,
+    "league": "Liga",
+    "price_cents": 48000,
+    "stats": {
+      "ovr": 77,
+      "atk": 79,
+      "mid": 79,
+      "def": 77,
+      "spd": 76
+    }
+  },
+  {
+    "index": 136,
+    "name": "Juventus",
+    "abbr": "JUV",
+    "category": "Clubes",
+    "crest": "/assets/crests/136.png",
+    "starter": false,
+    "price_cents": 220000,
+    "league": "Elite",
+    "stats": {
+      "ovr": 86,
+      "atk": 86,
+      "mid": 86,
+      "def": 83,
+      "spd": 88
+    }
+  },
+  {
+    "index": 137,
+    "name": "Lazio",
+    "abbr": "LAZ",
+    "category": "Clubes",
+    "crest": "/assets/crests/137.png?v=3",
+    "starter": false,
+    "league": "Liga",
+    "price_cents": 48000,
+    "stats": {
+      "ovr": 77,
+      "atk": 77,
+      "mid": 80,
+      "def": 78,
+      "spd": 79
+    }
+  },
+  {
+    "index": 138,
+    "name": "Livorno",
+    "abbr": "LIV",
+    "category": "Clubes",
+    "crest": "/assets/crests/138.png?v=3",
+    "starter": false,
+    "league": "Liga",
+    "price_cents": 48000,
+    "stats": {
+      "ovr": 74,
+      "atk": 71,
+      "mid": 77,
+      "def": 71,
+      "spd": 73
+    }
+  },
+  {
+    "index": 139,
+    "name": "Reggina",
+    "abbr": "REG",
+    "category": "Clubes",
+    "crest": "/assets/crests/139.png",
+    "starter": false,
+    "league": "Liga",
+    "price_cents": 48000,
+    "stats": {
+      "ovr": 75,
+      "atk": 72,
+      "mid": 78,
+      "def": 72,
+      "spd": 76
+    }
+  },
+  {
+    "index": 140,
+    "name": "Lecce",
+    "abbr": "LEC",
+    "category": "Clubes",
+    "crest": "/assets/crests/140.png",
+    "starter": false,
+    "league": "Liga",
+    "price_cents": 48000,
+    "stats": {
+      "ovr": 76,
+      "atk": 77,
+      "mid": 74,
+      "def": 79,
+      "spd": 74
+    }
+  },
+  {
+    "index": 141,
+    "name": "AS Roma",
+    "abbr": "ASR",
+    "category": "Clubes",
+    "crest": "/assets/crests/141.png",
+    "starter": false,
+    "price_cents": 150000,
+    "league": "Elite",
+    "stats": {
+      "ovr": 84,
+      "atk": 85,
+      "mid": 86,
+      "def": 84,
+      "spd": 82
+    }
+  },
+  {
+    "index": 142,
+    "name": "Lyon",
+    "abbr": "LYO",
+    "category": "Clubes",
+    "crest": "/assets/crests/142.png",
+    "starter": false,
+    "price_cents": 140000,
+    "league": "Elite",
+    "stats": {
+      "ovr": 85,
+      "atk": 83,
+      "mid": 87,
+      "def": 88,
+      "spd": 85
+    }
+  },
+  {
+    "index": 143,
+    "name": "Porto",
+    "abbr": "POT",
+    "category": "Clubes",
+    "crest": "/assets/crests/143.png",
+    "starter": false,
+    "price_cents": 120000,
+    "league": "Elite",
+    "stats": {
+      "ovr": 88,
+      "atk": 88,
+      "mid": 88,
+      "def": 85,
+      "spd": 91
+    }
+  },
+  {
+    "index": 144,
+    "name": "Benfica",
+    "abbr": "BEN",
+    "category": "Clubes",
+    "crest": "/assets/crests/144.png",
+    "starter": false,
+    "price_cents": 115000,
+    "league": "Elite",
+    "stats": {
+      "ovr": 85,
+      "atk": 85,
+      "mid": 84,
+      "def": 85,
+      "spd": 86
+    }
+  },
+  {
+    "index": 145,
+    "name": "Besikta",
+    "abbr": "BES",
+    "category": "Clubes",
+    "crest": "/assets/crests/145.png",
+    "starter": false,
+    "league": "Liga",
+    "price_cents": 48000,
+    "stats": {
+      "ovr": 76,
+      "atk": 79,
+      "mid": 75,
+      "def": 73,
+      "spd": 75
+    }
+  },
+  {
+    "index": 146,
+    "name": "PSV",
+    "abbr": "PSV",
+    "category": "Clubes",
+    "crest": "/assets/crests/146.png",
+    "starter": false,
+    "league": "Liga",
+    "price_cents": 48000,
+    "stats": {
+      "ovr": 75,
+      "atk": 72,
+      "mid": 73,
+      "def": 76,
+      "spd": 73
+    }
+  },
+  {
+    "index": 147,
+    "name": "RBC",
+    "abbr": "RBC",
+    "category": "Clubes",
+    "crest": "/assets/crests/147.png",
+    "starter": false,
+    "league": "Liga",
+    "price_cents": 48000,
+    "stats": {
+      "ovr": 74,
+      "atk": 76,
+      "mid": 74,
+      "def": 73,
+      "spd": 73
+    }
+  },
+  {
+    "index": 148,
+    "name": "Sportin",
+    "abbr": "SPO",
+    "category": "Clubes",
+    "crest": "/assets/crests/148.png",
+    "starter": false,
+    "league": "Liga",
+    "price_cents": 48000,
+    "stats": {
+      "ovr": 74,
+      "atk": 72,
+      "mid": 77,
+      "def": 75,
+      "spd": 72
+    }
+  },
+  {
+    "index": 149,
+    "name": "Ajax",
+    "abbr": "AJA",
+    "category": "Clubes",
+    "crest": "/assets/crests/149.png",
+    "starter": false,
+    "price_cents": 120000,
+    "league": "Elite",
+    "stats": {
+      "ovr": 87,
+      "atk": 90,
+      "mid": 88,
+      "def": 86,
+      "spd": 88
+    }
+  },
+  {
+    "index": 150,
+    "name": "Celtic",
+    "abbr": "CEL",
+    "category": "Clubes",
+    "crest": "/assets/crests/150.png",
+    "starter": false,
+    "league": "Liga",
+    "price_cents": 48000,
+    "stats": {
+      "ovr": 75,
+      "atk": 73,
+      "mid": 76,
+      "def": 77,
+      "spd": 72
+    }
+  },
+  {
+    "index": 151,
+    "name": "Paris St Germain",
+    "abbr": "PSG",
+    "category": "Clubes",
+    "crest": "/assets/crests/151.png",
+    "starter": false,
+    "price_cents": 170000,
+    "league": "Elite",
+    "stats": {
+      "ovr": 86,
+      "atk": 86,
+      "mid": 84,
+      "def": 89,
+      "spd": 86
+    }
+  },
+  {
+    "index": 152,
+    "name": "AC Monaco",
+    "abbr": "MON",
+    "category": "Clubes",
+    "crest": "/assets/crests/152.png",
+    "starter": false,
+    "league": "Liga",
+    "price_cents": 48000,
+    "stats": {
+      "ovr": 76,
+      "atk": 77,
+      "mid": 76,
+      "def": 79,
+      "spd": 77
+    }
+  },
+  {
+    "index": 153,
+    "name": "Dynamo Kiev",
+    "abbr": "DYN",
+    "category": "Clubes",
+    "crest": "/assets/crests/153.png",
+    "starter": false,
+    "league": "Liga",
+    "price_cents": 48000,
+    "stats": {
+      "ovr": 77,
+      "atk": 75,
+      "mid": 76,
+      "def": 77,
+      "spd": 78
+    }
+  },
+  {
+    "index": 154,
+    "name": "Feyenoord",
+    "abbr": "FEY",
+    "category": "Clubes",
+    "crest": "/assets/crests/154.png",
+    "starter": false,
+    "league": "Liga",
+    "price_cents": 48000,
+    "stats": {
+      "ovr": 74,
+      "atk": 71,
+      "mid": 75,
+      "def": 71,
+      "spd": 74
+    }
+  },
+  {
+    "index": 155,
+    "name": "FC Groningen",
+    "abbr": "GRO",
+    "category": "Clubes",
+    "crest": "/assets/crests/155.png",
+    "starter": false,
+    "league": "Liga",
+    "price_cents": 48000,
+    "stats": {
+      "ovr": 76,
+      "atk": 76,
+      "mid": 77,
+      "def": 73,
+      "spd": 77
+    }
+  },
+  {
+    "index": 156,
+    "name": "SC Heerenveen",
+    "abbr": "HEE",
+    "category": "Clubes",
+    "crest": "/assets/crests/156.png",
+    "starter": false,
+    "league": "Liga",
+    "price_cents": 48000,
+    "stats": {
+      "ovr": 76,
+      "atk": 75,
+      "mid": 78,
+      "def": 78,
+      "spd": 73
+    }
+  },
+  {
+    "index": 157,
+    "name": "Olympiakos",
+    "abbr": "OLY",
+    "category": "Clubes",
+    "crest": "/assets/crests/157.png",
+    "starter": false,
+    "league": "Liga",
+    "price_cents": 48000,
+    "stats": {
+      "ovr": 77,
+      "atk": 79,
+      "mid": 75,
+      "def": 77,
+      "spd": 74
+    }
+  },
+  {
+    "index": 158,
+    "name": "Oly.Marseille",
+    "abbr": "MAR",
+    "category": "Clubes",
+    "crest": "/assets/crests/158.png",
+    "starter": false,
+    "league": "Liga",
+    "price_cents": 48000,
+    "stats": {
+      "ovr": 74,
+      "atk": 71,
+      "mid": 72,
+      "def": 74,
+      "spd": 71
+    }
+  },
+  {
+    "index": 159,
+    "name": "Fenerbache",
+    "abbr": "FEN",
+    "category": "Clubes",
+    "crest": "/assets/crests/159.png",
+    "starter": false,
+    "league": "Liga",
+    "price_cents": 48000,
+    "stats": {
+      "ovr": 77,
+      "atk": 78,
+      "mid": 74,
+      "def": 77,
+      "spd": 78
+    }
+  },
+  {
+    "index": 160,
+    "name": "Athletic Bilbao",
+    "abbr": "ATH",
+    "category": "Clubes",
+    "crest": "/assets/crests/160.png",
+    "starter": false,
+    "league": "Liga",
+    "price_cents": 48000,
+    "stats": {
+      "ovr": 77,
+      "atk": 75,
+      "mid": 80,
+      "def": 76,
+      "spd": 79
+    }
+  },
+  {
+    "index": 161,
+    "name": "Atletico Madrid",
+    "abbr": "ATL",
+    "category": "Clubes",
+    "crest": "/assets/crests/161.png",
+    "starter": false,
+    "price_cents": 160000,
+    "league": "Elite",
+    "stats": {
+      "ovr": 86,
+      "atk": 85,
+      "mid": 87,
+      "def": 88,
+      "spd": 88
+    }
+  },
+  {
+    "index": 162,
+    "name": "Alaves",
+    "abbr": "AVS",
+    "category": "Clubes",
+    "crest": "/assets/crests/162.png",
+    "starter": false,
+    "league": "Liga",
+    "price_cents": 48000,
+    "stats": {
+      "ovr": 74,
+      "atk": 72,
+      "mid": 71,
+      "def": 74,
+      "spd": 73
+    }
+  },
+  {
+    "index": 163,
+    "name": "Espanyol",
+    "abbr": "ESP",
+    "category": "Clubes",
+    "crest": "/assets/crests/163.png",
+    "starter": false,
+    "league": "Liga",
+    "price_cents": 48000,
+    "stats": {
+      "ovr": 76,
+      "atk": 74,
+      "mid": 73,
+      "def": 76,
+      "spd": 78
+    }
+  },
+  {
+    "index": 164,
+    "name": "Osasuna",
+    "abbr": "OSA",
+    "category": "Clubes",
+    "crest": "/assets/crests/164.png",
+    "starter": false,
+    "league": "Liga",
+    "price_cents": 48000,
+    "stats": {
+      "ovr": 74,
+      "atk": 74,
+      "mid": 77,
+      "def": 74,
+      "spd": 76
+    }
+  },
+  {
+    "index": 165,
+    "name": "Cadiz",
+    "abbr": "CDZ",
+    "category": "Clubes",
+    "crest": "/assets/crests/165.png",
+    "starter": false,
+    "league": "Liga",
+    "price_cents": 48000,
+    "stats": {
+      "ovr": 75,
+      "atk": 73,
+      "mid": 73,
+      "def": 75,
+      "spd": 77
+    }
+  },
+  {
+    "index": 166,
+    "name": "Sevilla",
+    "abbr": "SEV",
+    "category": "Clubes",
+    "crest": "/assets/crests/166.png",
+    "starter": false,
+    "price_cents": 130000,
+    "league": "Elite",
+    "stats": {
+      "ovr": 85,
+      "atk": 87,
+      "mid": 84,
+      "def": 87,
+      "spd": 84
+    }
+  },
+  {
+    "index": 167,
+    "name": "Celta Vigo",
+    "abbr": "CLT",
+    "category": "Clubes",
+    "crest": "/assets/crests/167.png",
+    "starter": false,
+    "league": "Liga",
+    "price_cents": 48000,
+    "stats": {
+      "ovr": 74,
+      "atk": 73,
+      "mid": 72,
+      "def": 71,
+      "spd": 74
+    }
+  },
+  {
+    "index": 168,
+    "name": "Deportivo La Coruna",
+    "abbr": "DEP",
+    "category": "Clubes",
+    "crest": "/assets/crests/168.png?v=3",
+    "starter": false,
+    "league": "Liga",
+    "price_cents": 48000,
+    "stats": {
+      "ovr": 73,
+      "atk": 75,
+      "mid": 72,
+      "def": 73,
+      "spd": 75
+    }
+  },
+  {
+    "index": 169,
+    "name": "FC Barcelona",
+    "abbr": "BAR",
+    "category": "Clubes",
+    "crest": "/assets/crests/169.png",
+    "starter": false,
+    "price_cents": 280000,
+    "league": "Elite",
+    "stats": {
+      "ovr": 85,
+      "atk": 85,
+      "mid": 88,
+      "def": 87,
+      "spd": 82
+    }
+  },
+  {
+    "index": 170,
+    "name": "Valencia",
+    "abbr": "VAL",
+    "category": "Clubes",
+    "crest": "/assets/crests/170.png",
+    "starter": false,
+    "price_cents": 135000,
+    "league": "Elite",
+    "stats": {
+      "ovr": 88,
+      "atk": 90,
+      "mid": 91,
+      "def": 86,
+      "spd": 91
+    }
+  },
+  {
+    "index": 171,
+    "name": "Villareal",
+    "abbr": "VIL",
+    "category": "Clubes",
+    "crest": "/assets/crests/171.png",
+    "starter": false,
+    "league": "Liga",
+    "price_cents": 48000,
+    "stats": {
+      "ovr": 73,
+      "atk": 72,
+      "mid": 71,
+      "def": 73,
+      "spd": 73
+    }
+  },
+  {
+    "index": 172,
+    "name": "Getafe",
+    "abbr": "GET",
+    "category": "Clubes",
+    "crest": "/assets/crests/172.png",
+    "starter": false,
+    "league": "Liga",
+    "price_cents": 48000,
+    "stats": {
+      "ovr": 73,
+      "atk": 74,
+      "mid": 72,
+      "def": 73,
+      "spd": 71
+    }
+  },
+  {
+    "index": 173,
+    "name": "Real Mallorca",
+    "abbr": "MAL",
+    "category": "Clubes",
+    "crest": "/assets/crests/173.png",
+    "starter": false,
+    "league": "Liga",
+    "price_cents": 48000,
+    "stats": {
+      "ovr": 77,
+      "atk": 75,
+      "mid": 80,
+      "def": 75,
+      "spd": 77
+    }
+  },
+  {
+    "index": 174,
+    "name": "Malaga",
+    "abbr": "MAG",
+    "category": "Clubes",
+    "crest": "/assets/crests/174.png",
+    "starter": false,
+    "league": "Liga",
+    "price_cents": 48000,
+    "stats": {
+      "ovr": 77,
+      "atk": 76,
+      "mid": 74,
+      "def": 79,
+      "spd": 78
+    }
+  },
+  {
+    "index": 175,
+    "name": "Racing Santander",
+    "abbr": "RAC",
+    "category": "Clubes",
+    "crest": "/assets/crests/175.png",
+    "starter": false,
+    "league": "Liga",
+    "price_cents": 48000,
+    "stats": {
+      "ovr": 77,
+      "atk": 77,
+      "mid": 77,
+      "def": 76,
+      "spd": 80
+    }
+  },
+  {
+    "index": 176,
+    "name": "Real Zaragoza",
+    "abbr": "ZAR",
+    "category": "Clubes",
+    "crest": "/assets/crests/176.png",
+    "starter": false,
+    "league": "Liga",
+    "price_cents": 48000,
+    "stats": {
+      "ovr": 76,
+      "atk": 75,
+      "mid": 77,
+      "def": 73,
+      "spd": 77
+    }
+  },
+  {
+    "index": 177,
+    "name": "Real Sociedad",
+    "abbr": "RSO",
+    "category": "Clubes",
+    "crest": "/assets/crests/177.png",
+    "starter": false,
+    "league": "Liga",
+    "price_cents": 48000,
+    "stats": {
+      "ovr": 73,
+      "atk": 72,
+      "mid": 71,
+      "def": 71,
+      "spd": 73
+    }
+  },
+  {
+    "index": 178,
+    "name": "Real Betis",
+    "abbr": "BET",
+    "category": "Clubes",
+    "crest": "/assets/crests/178.png",
+    "starter": false,
+    "league": "Liga",
+    "price_cents": 48000,
+    "stats": {
+      "ovr": 77,
+      "atk": 79,
+      "mid": 79,
+      "def": 75,
+      "spd": 79
+    }
+  },
+  {
+    "index": 179,
+    "name": "Real Madrid",
+    "abbr": "RMA",
+    "category": "Clubes",
+    "crest": "/assets/crests/179.png",
+    "starter": false,
+    "price_cents": 300000,
+    "league": "Elite",
+    "stats": {
+      "ovr": 89,
+      "atk": 90,
+      "mid": 92,
+      "def": 87,
+      "spd": 89
+    }
+  },
+  {
+    "index": 180,
+    "name": "Parana Clube",
+    "abbr": "PAR",
+    "category": "Clubes",
+    "crest": "/assets/crests/180.png",
+    "starter": false,
+    "league": "Série B",
+    "price_cents": 24000,
+    "stats": {
+      "ovr": 71,
+      "atk": 68,
+      "mid": 68,
+      "def": 71,
+      "spd": 68
+    }
+  },
+  {
+    "index": 181,
+    "name": "Nike",
+    "abbr": "NIK",
+    "category": "Clubes",
+    "crest": "/assets/crests/181.png?v=3",
+    "starter": false,
+    "league": "Especial",
+    "price_cents": 180000,
+    "stats": {
+      "ovr": 91,
+      "atk": 88,
+      "mid": 94,
+      "def": 91,
+      "spd": 94
+    }
+  },
+  {
+    "index": 182,
+    "name": "River Plate",
+    "abbr": "RIV",
+    "category": "Clubes",
+    "crest": "/assets/crests/182.png",
+    "starter": false,
+    "price_cents": 120000,
+    "league": "Elite",
+    "stats": {
+      "ovr": 84,
+      "atk": 82,
+      "mid": 82,
+      "def": 81,
+      "spd": 85
+    }
+  },
+  {
+    "index": 183,
+    "name": "Adidas",
+    "abbr": "ADI",
+    "category": "Clubes",
+    "crest": "/assets/crests/183.png",
+    "starter": false,
+    "league": "Especial",
+    "price_cents": 180000,
+    "stats": {
+      "ovr": 87,
+      "atk": 90,
+      "mid": 88,
+      "def": 86,
+      "spd": 88
+    }
+  },
+  {
+    "index": 184,
+    "name": "Ponte Preta",
+    "abbr": "PON",
+    "category": "Clubes",
+    "crest": "/assets/crests/184.png",
+    "starter": true,
+    "league": "Série B",
+    "price_cents": 22000,
+    "stats": {
+      "ovr": 68,
+      "atk": 70,
+      "mid": 70,
+      "def": 70,
+      "spd": 69
+    }
+  },
+  {
+    "index": 185,
+    "name": "Gama",
+    "abbr": "GAM",
+    "category": "Clubes",
+    "crest": "/assets/crests/185.png",
+    "starter": true,
+    "league": "Série B",
+    "price_cents": 16000,
+    "stats": {
+      "ovr": 69,
+      "atk": 70,
+      "mid": 71,
+      "def": 69,
+      "spd": 70
+    }
+  },
+  {
+    "index": 186,
+    "name": "Sao Caetano",
+    "abbr": "SCA",
+    "category": "Clubes",
+    "crest": "/assets/crests/186.png",
+    "starter": true,
+    "league": "Série B",
+    "price_cents": 20000,
+    "stats": {
+      "ovr": 72,
+      "atk": 69,
+      "mid": 72,
+      "def": 73,
+      "spd": 73
+    }
+  },
+  {
+    "index": 187,
+    "name": "Racing",
+    "abbr": "RAC",
+    "category": "Clubes",
+    "crest": "/assets/crests/187.png",
+    "starter": false,
+    "league": "Liga",
+    "price_cents": 48000,
+    "stats": {
+      "ovr": 77,
+      "atk": 80,
+      "mid": 77,
+      "def": 74,
+      "spd": 74
+    }
+  },
+  {
+    "index": 188,
+    "name": "Avai",
+    "abbr": "AVA",
+    "category": "Clubes",
+    "crest": "/assets/crests/188.png",
+    "starter": true,
+    "league": "Série B",
+    "price_cents": 18000,
+    "stats": {
+      "ovr": 71,
+      "atk": 73,
+      "mid": 73,
+      "def": 71,
+      "spd": 74
+    }
+  },
+  {
+    "index": 189,
+    "name": "Velez",
+    "abbr": "VEL",
+    "category": "Clubes",
+    "crest": "/assets/crests/189.png",
+    "starter": false,
+    "league": "Liga",
+    "price_cents": 48000,
+    "stats": {
+      "ovr": 75,
+      "atk": 73,
+      "mid": 72,
+      "def": 78,
+      "spd": 72
+    }
+  },
+  {
+    "index": 190,
+    "name": "Seleo Feminina",
+    "abbr": "BRA",
+    "category": "Clubes",
+    "crest": "/assets/crests/190.png?v=3",
+    "starter": false,
+    "league": "Especial",
+    "price_cents": 180000,
+    "stats": {
+      "ovr": 87,
+      "atk": 90,
+      "mid": 84,
+      "def": 90,
+      "spd": 90
+    }
+  },
+  {
+    "index": 191,
+    "name": "Boca Juniors",
+    "abbr": "BOC",
+    "category": "Clubes",
+    "crest": "/assets/crests/191.png",
+    "starter": false,
+    "price_cents": 125000,
+    "league": "Elite",
+    "stats": {
+      "ovr": 87,
+      "atk": 84,
+      "mid": 84,
+      "def": 87,
+      "spd": 87
+    }
+  },
+  {
+    "index": 192,
+    "name": "Fortaleza",
+    "abbr": "FOR",
+    "category": "Clubes",
+    "crest": "/assets/crests/192.png",
+    "starter": false,
+    "league": "Série B",
+    "price_cents": 25000,
+    "stats": {
+      "ovr": 69,
+      "atk": 67,
+      "mid": 70,
+      "def": 67,
+      "spd": 66
+    }
+  },
+  {
+    "index": 193,
+    "name": "Paysandu",
+    "abbr": "PAY",
+    "category": "Clubes",
+    "crest": "/assets/crests/193.png",
+    "starter": true,
+    "league": "Série B",
+    "price_cents": 20000,
+    "stats": {
+      "ovr": 71,
+      "atk": 70,
+      "mid": 68,
+      "def": 70,
+      "spd": 71
+    }
+  },
+  {
+    "index": 194,
+    "name": "Nacional",
+    "abbr": "NAC",
+    "category": "Clubes",
+    "crest": "/assets/crests/194.png",
+    "starter": false,
+    "league": "Liga",
+    "price_cents": 48000,
+    "stats": {
+      "ovr": 77,
+      "atk": 76,
+      "mid": 74,
+      "def": 79,
+      "spd": 80
+    }
+  },
+  {
+    "index": 195,
+    "name": "Ipatinga",
+    "abbr": "IPA",
+    "category": "Clubes",
+    "crest": "/assets/crests/195.png",
+    "starter": true,
+    "league": "Série B",
+    "price_cents": 15000,
+    "stats": {
+      "ovr": 71,
+      "atk": 69,
+      "mid": 70,
+      "def": 70,
+      "spd": 70
+    }
+  },
+  {
+    "index": 196,
+    "name": "America de Natal",
+    "abbr": "AME",
+    "category": "Clubes",
+    "crest": "/assets/crests/196.png",
+    "starter": true,
+    "league": "Série B",
+    "price_cents": 15000,
+    "stats": {
+      "ovr": 70,
+      "atk": 73,
+      "mid": 71,
+      "def": 73,
+      "spd": 68
+    }
+  },
+  {
+    "index": 197,
+    "name": "Bahia",
+    "abbr": "BAH",
+    "category": "Clubes",
+    "crest": "/assets/crests/197.png",
+    "starter": false,
+    "league": "Série B",
+    "price_cents": 28000,
+    "stats": {
+      "ovr": 71,
+      "atk": 71,
+      "mid": 72,
+      "def": 68,
+      "spd": 70
+    }
+  },
+  {
+    "index": 198,
+    "name": "Volta Redonda",
+    "abbr": "VOL",
+    "category": "Clubes",
+    "crest": "/assets/crests/198.png",
+    "starter": true,
+    "league": "Série B",
+    "price_cents": 12000,
+    "stats": {
+      "ovr": 72,
+      "atk": 70,
+      "mid": 73,
+      "def": 75,
+      "spd": 71
+    }
+  },
+  {
+    "index": 199,
+    "name": "Santa Cruz",
+    "abbr": "SAT",
+    "category": "Clubes",
+    "crest": "/assets/crests/199.png",
+    "starter": true,
+    "league": "Série B",
+    "price_cents": 18000,
+    "stats": {
+      "ovr": 71,
+      "atk": 71,
+      "mid": 72,
+      "def": 71,
+      "spd": 69
+    }
+  },
+  {
+    "index": 200,
+    "name": "Cabofriense",
+    "abbr": "CAB",
+    "category": "Clubes",
+    "crest": "/assets/crests/200.png",
+    "starter": true,
+    "league": "Série B",
+    "price_cents": 12000,
+    "stats": {
+      "ovr": 69,
+      "atk": 72,
+      "mid": 66,
+      "def": 71,
+      "spd": 70
+    }
+  },
+  {
+    "index": 201,
+    "name": "Juventude",
+    "abbr": "JUV",
+    "category": "Clubes",
+    "crest": "/assets/crests/201.png",
+    "starter": false,
+    "league": "Série B",
+    "price_cents": 25000,
+    "stats": {
+      "ovr": 69,
+      "atk": 70,
+      "mid": 67,
+      "def": 68,
+      "spd": 66
+    }
+  },
+  {
+    "index": 202,
+    "name": "Israel",
+    "abbr": "ISR",
+    "category": "Seleções",
+    "crest": "/assets/crests/202.png",
+    "starter": false,
+    "league": "Seleção",
+    "price_cents": 45000,
+    "stats": {
+      "ovr": 84,
+      "atk": 82,
+      "mid": 87,
+      "def": 83,
+      "spd": 81
+    }
+  },
+  {
+    "index": 203,
+    "name": "Estonia",
+    "abbr": "EST",
+    "category": "Seleções",
+    "crest": "/assets/crests/203.png",
+    "starter": false,
+    "league": "Seleção",
+    "price_cents": 45000,
+    "stats": {
+      "ovr": 81,
+      "atk": 84,
+      "mid": 78,
+      "def": 84,
+      "spd": 82
+    }
+  },
+  {
+    "index": 204,
+    "name": "Bosnia & Herzigova",
+    "abbr": "BIH",
+    "category": "Seleções",
+    "crest": "/assets/crests/204.png",
+    "starter": false,
+    "league": "Seleção",
+    "price_cents": 45000,
+    "stats": {
+      "ovr": 81,
+      "atk": 80,
+      "mid": 84,
+      "def": 82,
+      "spd": 83
+    }
+  },
+  {
+    "index": 205,
+    "name": "Guatamala",
+    "abbr": "GTM",
+    "category": "Seleções",
+    "crest": "/assets/crests/205.png",
+    "starter": false,
+    "league": "Seleção",
+    "price_cents": 45000,
+    "stats": {
+      "ovr": 83,
+      "atk": 86,
+      "mid": 86,
+      "def": 84,
+      "spd": 86
+    }
+  },
+  {
+    "index": 206,
+    "name": "Jamaica",
+    "abbr": "JAM",
+    "category": "Seleções",
+    "crest": "/assets/crests/206.png",
+    "starter": false,
+    "league": "Seleção",
+    "price_cents": 45000,
+    "stats": {
+      "ovr": 81,
+      "atk": 80,
+      "mid": 82,
+      "def": 81,
+      "spd": 82
+    }
+  },
+  {
+    "index": 207,
+    "name": "Panama",
+    "abbr": "BRA",
+    "category": "Seleções",
+    "crest": "/assets/crests/207.png",
+    "starter": false,
+    "league": "Seleção",
+    "price_cents": 45000,
+    "stats": {
+      "ovr": 83,
+      "atk": 82,
+      "mid": 81,
+      "def": 82,
+      "spd": 84
+    }
+  },
+  {
+    "index": 208,
+    "name": "Honduras",
+    "abbr": "HND",
+    "category": "Seleções",
+    "crest": "/assets/crests/208.png",
+    "starter": false,
+    "league": "Seleção",
+    "price_cents": 45000,
+    "stats": {
+      "ovr": 84,
+      "atk": 85,
+      "mid": 83,
+      "def": 81,
+      "spd": 86
+    }
+  },
+  {
+    "index": 209,
+    "name": "Venezuela",
+    "abbr": "VEN",
+    "category": "Seleções",
+    "crest": "/assets/crests/209.png",
+    "starter": false,
+    "league": "Seleção",
+    "price_cents": 45000,
+    "stats": {
+      "ovr": 80,
+      "atk": 77,
+      "mid": 78,
+      "def": 77,
+      "spd": 79
+    }
+  },
+  {
+    "index": 210,
+    "name": "Bolivia",
+    "abbr": "POM",
+    "category": "Seleções",
+    "crest": "/assets/crests/210.png",
+    "starter": false,
+    "league": "Seleção",
+    "price_cents": 45000,
+    "stats": {
+      "ovr": 82,
+      "atk": 85,
+      "mid": 83,
+      "def": 82,
+      "spd": 79
+    }
+  },
+  {
+    "index": 211,
+    "name": "Iraq",
+    "abbr": "IRQ",
+    "category": "Seleções",
+    "crest": "/assets/crests/211.png",
+    "starter": false,
+    "league": "Seleção",
+    "price_cents": 45000,
+    "stats": {
+      "ovr": 80,
+      "atk": 78,
+      "mid": 79,
+      "def": 78,
+      "spd": 77
+    }
+  },
+  {
+    "index": 212,
+    "name": "Uzbekistan",
+    "abbr": "UZB",
+    "category": "Seleções",
+    "crest": "/assets/crests/212.png",
+    "starter": false,
+    "league": "Seleção",
+    "price_cents": 45000,
+    "stats": {
+      "ovr": 83,
+      "atk": 85,
+      "mid": 81,
+      "def": 86,
+      "spd": 85
+    }
+  },
+  {
+    "index": 213,
+    "name": "North Korea",
+    "abbr": "NTK",
+    "category": "Seleções",
+    "crest": "/assets/crests/213.png",
+    "starter": false,
+    "league": "Seleção",
+    "price_cents": 45000,
+    "stats": {
+      "ovr": 84,
+      "atk": 83,
+      "mid": 84,
+      "def": 81,
+      "spd": 84
+    }
+  },
+  {
+    "index": 214,
+    "name": "Kuwait",
+    "abbr": "KWT",
+    "category": "Seleções",
+    "crest": "/assets/crests/214.png",
+    "starter": false,
+    "league": "Seleção",
+    "price_cents": 45000,
+    "stats": {
+      "ovr": 81,
+      "atk": 82,
+      "mid": 78,
+      "def": 79,
+      "spd": 79
+    }
+  },
+  {
+    "index": 215,
+    "name": "China",
+    "abbr": "CHN",
+    "category": "Seleções",
+    "crest": "/assets/crests/215.png",
+    "starter": false,
+    "league": "Seleção",
+    "price_cents": 45000,
+    "stats": {
+      "ovr": 81,
+      "atk": 81,
+      "mid": 84,
+      "def": 81,
+      "spd": 84
+    }
+  },
+  {
+    "index": 216,
+    "name": "Bahrain",
+    "abbr": "BHR",
+    "category": "Seleções",
+    "crest": "/assets/crests/216.png",
+    "starter": false,
+    "league": "Seleção",
+    "price_cents": 45000,
+    "stats": {
+      "ovr": 81,
+      "atk": 79,
+      "mid": 80,
+      "def": 80,
+      "spd": 80
+    }
+  },
+  {
+    "index": 217,
+    "name": "UAE",
+    "abbr": "UAE",
+    "category": "Seleções",
+    "crest": "/assets/crests/217.png",
+    "starter": false,
+    "league": "Seleção",
+    "price_cents": 45000,
+    "stats": {
+      "ovr": 80,
+      "atk": 79,
+      "mid": 77,
+      "def": 77,
+      "spd": 77
+    }
+  },
+  {
+    "index": 218,
+    "name": "Jordan",
+    "abbr": "JOR",
+    "category": "Seleções",
+    "crest": "/assets/crests/218.png",
+    "starter": false,
+    "league": "Seleção",
+    "price_cents": 45000,
+    "stats": {
+      "ovr": 84,
+      "atk": 87,
+      "mid": 82,
+      "def": 86,
+      "spd": 84
+    }
+  }
+]

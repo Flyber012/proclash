@@ -1,0 +1,16 @@
+# Arquivos grandes locais e dados de runtime
+dist/
+data/
+__pycache__/
+*.pyc
+web/we10.iso
+web/assets/players/.miss/
+*.AFS
+*.afs
+*.adx
+*.PSS
+SLPM_663.74
+SYSTEM.CNF
+ROMLIST.DIR
+tools/__pycache__/
+Arquivos/*.iso

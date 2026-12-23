@@ -1,0 +1,897 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <title>ProClash</title>
+  <link rel="icon" href="/assets/favicon.png" type="image/png">
+  <link rel="stylesheet" href="/launcher.css?v=proclash20">
+</head>
+<body>
+  <!-- SVG ICON SPRITE (Clean monochrome vector icons, zero AI emojis) -->
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+    <symbol id="ic-ball" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="9"/><polygon points="12 7 16 10 14.5 15 9.5 15 8 10"/><line x1="12" y1="3" x2="12" y2="7"/><line x1="16" y1="10" x2="20.5" y2="9"/><line x1="14.5" y1="15" x2="17.5" y2="19"/><line x1="9.5" y1="15" x2="6.5" y2="19"/><line x1="8" y1="10" x2="3.5" y2="9"/>
+    </symbol>
+    <symbol id="ic-tactics" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>
+    </symbol>
+    <symbol id="ic-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="3 17 9 11 13 15 21 7"/><polyline points="16 7 21 7 21 12"/>
+    </symbol>
+    <symbol id="ic-market" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/>
+    </symbol>
+    <symbol id="ic-db" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>
+    </symbol>
+    <symbol id="ic-coin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5C9.5 8.4 10.6 7.5 12 7.5s2.5.9 2.5 2-1.1 1.8-2.5 2-2.5.9-2.5 2 1.1 2 2.5 2 2.5-.9 2.5-2" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="ic-play" viewBox="0 0 24 24" fill="currentColor">
+      <polygon points="6 4 20 12 6 20 6 4"/>
+    </symbol>
+    <symbol id="ic-desktop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>
+    </symbol>
+    <symbol id="ic-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/>
+    </symbol>
+    <symbol id="ic-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 2l7 4v6c0 5-3.5 9-7 10-3.5-1-7-5-7-10V6l7-4z"/>
+    </symbol>
+    <symbol id="ic-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>
+    </symbol>
+  </svg>
+
+  <!-- LOGIN / CADASTRO SCREEN -->
+  <section id="auth-screen" class="auth-screen" hidden aria-label="Autenticação ProClash">
+    <div id="login-card" class="auth-card">
+      <div class="auth-brand">
+        <img src="/assets/proclash-logo.png" alt="ProClash" class="auth-logo">
+        <h2 class="auth-title">Entrar no ProClash</h2>
+        <p class="auth-subtitle">Acesse sua conta para disputar partidas.</p>
+      </div>
+
+      <div id="login-error" class="form-error" hidden></div>
+
+      <form id="login-form" class="auth-form">
+        <label class="field">
+          <span>E-mail ou CPF</span>
+          <input id="login-identifier" type="text" required placeholder="seu@email.com ou 000.000.000-00" autocomplete="username">
+        </label>
+        <label class="field">
+          <span>Senha</span>
+          <input id="login-password" type="password" required placeholder="Sua senha" autocomplete="current-password">
+        </label>
+        <button type="submit" class="btn-primary full">Entrar</button>
+      </form>
+
+      <div class="auth-switch-box">
+        <span>Ainda não tem conta?</span>
+        <button type="button" id="go-register-btn" class="btn-secondary full">Criar Conta (+R$ 500,00 de Bônus)</button>
+      </div>
+    </div>
+
+    <div id="register-card" class="auth-card" hidden>
+      <div class="auth-brand">
+        <img src="/assets/proclash-logo.png" alt="ProClash" class="auth-logo">
+        <h2 class="auth-title">Criar Nova Conta</h2>
+        <p class="auth-subtitle">Cadastre-se e ganhe <strong>R$ 500,00</strong> + <strong>1 time grátis</strong>.</p>
+      </div>
+
+      <div id="register-error" class="form-error" hidden></div>
+
+      <form id="register-form" class="auth-form">
+        <label class="field">
+          <span>Nome completo</span>
+          <input id="reg-name" type="text" required placeholder="Ex: João da Silva" autocomplete="name">
+        </label>
+        <div class="field-row">
+          <label class="field">
+            <span>E-mail</span>
+            <input id="reg-email" type="email" required placeholder="joao@email.com" autocomplete="email">
+          </label>
+          <label class="field">
+            <span>CPF</span>
+            <input id="reg-cpf" type="text" required maxlength="14" placeholder="000.000.000-00" inputmode="numeric">
+          </label>
+        </div>
+        <div class="field-row">
+          <label class="field">
+            <span>Celular / WhatsApp</span>
+            <input id="reg-phone" type="text" maxlength="15" placeholder="(11) 99999-9999" inputmode="tel">
+          </label>
+          <label class="field">
+            <span>Senha</span>
+            <input id="reg-password" type="password" required minlength="4" placeholder="Mínimo 4 dígitos" autocomplete="new-password">
+          </label>
+        </div>
+        <div class="bonus-callout">
+          Bônus imediato: <strong>R$ 500,00</strong> + <strong>1 clube da Série B</strong> grátis.
+        </div>
+        <button type="submit" class="btn-primary full">Criar Conta e Resgatar Bônus</button>
+      </form>
+
+      <div class="auth-switch-box">
+        <span>Já possui uma conta?</span>
+        <button type="button" id="go-login-btn" class="btn-secondary full">Voltar para Entrar</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN PES 2019 CENTERED 3D HUB -->
+  <main id="start-screen" class="lobby" hidden>
+    <!-- Ultra-Discreet Light/White Top Header -->
+    <header class="topbar">
+      <div class="brand-wrap">
+        <img src="/assets/proclash-logo.png" alt="ProClash" class="topbar-logo">
+        <div class="club-pill-mini" id="topbar-club-pill" title="Seu time titular ativo">
+          <img id="topbar-club-crest" class="topbar-club-crest" src="" alt="" hidden>
+          <span id="topbar-club-name" class="topbar-club-name">PROCLASH</span>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <div class="mini-capsule status-pill" id="emu-pill" title="Status do motor PS2">
+          <span class="dot" id="emu-dot"></span>
+          <span id="emu-status-text">Verificando...</span>
+        </div>
+
+        <button type="button" class="mini-capsule device-pill" id="device-mode-pill" title="Alternar modo de controles">
+          <svg class="ic" aria-hidden="true"><use id="device-mode-svg" href="#ic-desktop"/></svg>
+          <span id="device-mode-text">Desktop</span>
+        </button>
+
+        <div class="mini-capsule wallet-capsule">
+          <span class="gp-dot"><svg class="ic"><use href="#ic-coin"/></svg></span>
+          <strong id="wallet-balance">R$ 0,00</strong>
+          <button type="button" id="open-pix-btn" class="pix-mini-link">+ PIX</button>
+        </div>
+
+        <div class="mini-capsule user-capsule">
+          <span id="user-display-name">Jogador</span>
+          <button type="button" id="logout-btn" class="logout-mini-btn">Sair</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- FIRST-TIME LOCAL CACHE BANNER -->
+    <section id="local-cache-banner" class="cache-banner" hidden>
+      <div class="cache-banner-left">
+        <div class="icon-spin-wrap sm">
+          <img src="/assets/proclash-icon.png" alt="" class="proclash-spin-icon sm">
+        </div>
+        <div>
+          <strong>Baixe os dados locais do jogo para iniciar mais rápido</strong>
+          <p id="cache-banner-desc">Salva motor PS2, BIOS e estados de partida (~43 MB) direto no navegador.</p>
+        </div>
+      </div>
+      <div class="cache-banner-right">
+        <div id="cache-progress-wrap" class="cache-progress-wrap" hidden>
+          <div class="cache-progress-bar">
+            <div id="cache-progress-fill" class="cache-progress-fill" style="width:0%"></div>
+          </div>
+          <span id="cache-progress-label" class="cache-progress-label">0% • Preparando...</span>
+        </div>
+        <div class="cache-actions">
+          <button type="button" id="download-cache-btn" class="btn-primary">Baixar Dados</button>
+          <button type="button" id="dismiss-cache-btn" class="btn-ghost-sm">Depois</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- RESULT BANNER -->
+    <div id="result-banner" class="result-banner" hidden>
+      <div class="result-badge" id="result-tag">FIM DE JOGO</div>
+      <div class="result-main">
+        <h2 id="result-headline">Vitória!</h2>
+        <p id="result-score">Corinthians x Palmeiras</p>
+        <p class="result-record" id="result-record"></p>
+      </div>
+    </div>
+
+    <!-- CENTERED PES 2019 PILL NAVIGATION BAR -->
+    <nav class="pes19-nav" role="tablist" aria-label="Modos de jogo">
+      <button type="button" class="pill-tab active" data-view="play">MODOS DE JOGO</button>
+      <button type="button" class="pill-tab" data-view="home">MEU TIME</button>
+      <button type="button" class="pill-tab" data-view="my-teams">MEUS TIMES <span id="my-teams-count" class="pill-count">1</span></button>
+      <button type="button" class="pill-tab" data-view="market">MERCADO</button>
+    </nav>
+
+    <!-- CENTERED STAGE -->
+    <div class="pes19-stage">
+      <!-- VIEW 0 (DEFAULT): CENTERED 3D MODE CARDS (PES 2019 Style) -->
+      <section id="view-play" class="lobby-view play-hub">
+        <div class="cards-3d-grid">
+          <!-- CARD 1: PARTIDA NORMAL (Featured Cobalt Blue Card like PES 2019 Exhibition Match) -->
+          <article class="mode-card-3d featured" id="card-play-normal" tabindex="0" role="button">
+            <div class="card-3d-media">
+              <img src="/assets/card-match.jpg" alt="Partida Rápida" class="card-3d-img">
+            </div>
+            <div class="card-3d-emblem">
+              <img id="card-club-crest" src="" alt="" class="emblem-crest">
+            </div>
+            <div class="card-3d-body">
+              <h2>PARTIDA RÁPIDA</h2>
+              <p>Escolha seu clube, defina sua aposta e enfrente um adversário sorteado valendo 2x o prêmio.</p>
+              <span class="card-cta-tag">Jogar Agora</span>
+            </div>
+          </article>
+
+          <!-- CARD 2: SÓ PÊNALTIS (Clean Pearl-White 3D Card) -->
+          <article class="mode-card-3d" id="card-play-pk" tabindex="0" role="button">
+            <div class="card-3d-media">
+              <img src="/assets/card-pk.jpg" alt="Só Pênaltis" class="card-3d-img">
+            </div>
+            <div class="card-3d-emblem">
+              <svg class="emblem-svg"><use href="#ic-target"/></svg>
+            </div>
+            <div class="card-3d-body">
+              <h2>SÓ PÊNALTIS</h2>
+              <p>Disputa direta na marca da cal. Acerte as cobranças e leve o dobro da sua aposta.</p>
+              <span class="card-cta-tag">Bater Pênaltis</span>
+            </div>
+          </article>
+
+          <!-- CARD 3: MEUS TIMES (Clean Pearl-White 3D Card) -->
+          <article class="mode-card-3d" id="card-my-teams" tabindex="0" role="button">
+            <div class="card-3d-media">
+              <img src="/assets/card-squad.jpg" alt="Meus Times" class="card-3d-img">
+            </div>
+            <div class="card-3d-emblem">
+              <svg class="emblem-svg"><use href="#ic-shield"/></svg>
+            </div>
+            <div class="card-3d-body">
+              <h2>MEUS TIMES</h2>
+              <p>Gerencie seus elencos desbloqueados e defina qual clube entra em campo.</p>
+              <span class="card-cta-tag">Ver Elencos</span>
+            </div>
+          </article>
+
+          <!-- CARD 4: MERCADO DE CLUBES (Clean Pearl-White 3D Card) -->
+          <article class="mode-card-3d" id="card-market" tabindex="0" role="button">
+            <div class="card-3d-media">
+              <img src="/assets/card-market.jpg" alt="Mercado" class="card-3d-img">
+            </div>
+            <div class="card-3d-emblem">
+              <svg class="emblem-svg"><use href="#ic-market"/></svg>
+            </div>
+            <div class="card-3d-body">
+              <h2>MERCADO DE CLUBES</h2>
+              <p>Contrate novos clubes da Série A, Europa e Seleções com seu saldo.</p>
+              <span class="card-cta-tag">Abrir Mercado</span>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- VIEW 1: MEU TIME + ANALYTICS (COM RADAR E CARTÕES) -->
+      <section id="view-home" class="lobby-view" hidden>
+        <div class="home-grid">
+          <article class="panel main-team-panel">
+            <div class="panel-head-row">
+              <span class="badge-accent">TIME PRINCIPAL ATIVO</span>
+              <button type="button" id="switch-my-team-btn" class="btn-ghost-sm">Trocar Time</button>
+            </div>
+
+            <div class="hero-team-body">
+              <div class="hero-crest-stage">
+                <img id="home-team-crest" class="hero-crest" src="" alt="">
+                <div class="ovr-ring">
+                  <span class="ovr-num" id="home-team-ovr">72</span>
+                  <span class="ovr-lbl">OVR</span>
+                </div>
+              </div>
+
+              <div class="hero-team-info">
+                <h1 id="home-team-name">Carregando...</h1>
+                <div class="hero-team-tags">
+                  <span id="home-team-league" class="league-pill">Série B</span>
+                  <span id="home-team-cat" class="cat-pill">Clubes</span>
+                  <span id="home-team-record-pill" class="record-pill">0V • 0E • 0D</span>
+                </div>
+                <p id="home-team-bio" class="home-team-bio">Resumo tático e forças do elenco atual.</p>
+              </div>
+            </div>
+
+            <div class="club-analytics-split">
+              <div class="radar-card">
+                <div class="radar-card-head">
+                  <span>Radar do Elenco</span>
+                  <strong id="home-radar-badge">OVR 72</strong>
+                </div>
+                <div id="home-team-radar" class="home-radar-slot" aria-label="Gráfico radar de atributos do time"></div>
+              </div>
+
+              <div class="attr-cards-grid" id="home-team-attrs">
+                <div class="attr-mini-card">
+                  <div class="attr-mini-top"><span>Ataque (ATK)</span><strong id="val-atk">70</strong></div>
+                  <div class="bar-track"><div class="bar-fill" id="bar-atk" style="width:70%"></div></div>
+                </div>
+                <div class="attr-mini-card">
+                  <div class="attr-mini-top"><span>Meio-campo (MID)</span><strong id="val-mid">70</strong></div>
+                  <div class="bar-track"><div class="bar-fill" id="bar-mid" style="width:70%"></div></div>
+                </div>
+                <div class="attr-mini-card">
+                  <div class="attr-mini-top"><span>Defesa (DEF)</span><strong id="val-def">70</strong></div>
+                  <div class="bar-track"><div class="bar-fill" id="bar-def" style="width:70%"></div></div>
+                </div>
+                <div class="attr-mini-card">
+                  <div class="attr-mini-top"><span>Velocidade (SPD)</span><strong id="val-spd">70</strong></div>
+                  <div class="bar-track"><div class="bar-fill" id="bar-spd" style="width:70%"></div></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="play-cta-zone">
+              <button type="button" id="hero-play-btn" class="hero-play-btn" disabled>
+                <span class="play-btn-content">
+                  <img src="/assets/proclash-icon.png" alt="" class="play-btn-icon">
+                  <span class="play-btn-texts">
+                    <strong class="play-btn-title">JOGAR PARTIDA</strong>
+                    <small class="play-btn-sub">Escolher Aposta • Sorteio de Rival</small>
+                  </span>
+                  <svg class="play-arrow-ic"><use href="#ic-play"/></svg>
+                </span>
+              </button>
+            </div>
+          </article>
+
+          <aside class="panel stats-panel">
+            <div class="panel-head-row">
+              <h2>Estatísticas e Desempenho</h2>
+              <span class="badge-accent" id="stats-total-matches">0 partidas</span>
+            </div>
+
+            <div class="stats-kpi-grid">
+              <div class="stat-kpi-card">
+                <span>Partidas</span>
+                <strong id="stats-total-count">0</strong>
+              </div>
+              <div class="stat-kpi-card win">
+                <span>Vitórias</span>
+                <strong id="stat-wins">0</strong>
+              </div>
+              <div class="stat-kpi-card draw">
+                <span>Empates</span>
+                <strong id="stat-draws">0</strong>
+              </div>
+              <div class="stat-kpi-card loss">
+                <span>Derrotas</span>
+                <strong id="stat-losses">0</strong>
+              </div>
+            </div>
+
+            <div class="charts-stack">
+              <div class="chart-card">
+                <div class="donut-wrap">
+                  <svg viewBox="0 0 120 120" class="donut-svg">
+                    <circle cx="60" cy="60" r="46" class="donut-bg"/>
+                    <circle cx="60" cy="60" r="46" class="donut-seg win" id="donut-win" stroke-dasharray="0 289.03"/>
+                    <circle cx="60" cy="60" r="46" class="donut-seg draw" id="donut-draw" stroke-dasharray="0 289.03"/>
+                    <circle cx="60" cy="60" r="46" class="donut-seg loss" id="donut-loss" stroke-dasharray="0 289.03"/>
+                  </svg>
+                  <div class="donut-center">
+                    <strong id="winrate-pct">0%</strong>
+                    <span>Aproveit.</span>
+                  </div>
+                </div>
+                <div class="dual-bars-side">
+                  <div class="dbar-row">
+                    <span>Gols Pró</span>
+                    <div class="dbar-track"><div class="dbar-fill green" id="bar-gf" style="width:0%"></div></div>
+                    <strong id="stat-gf">0</strong>
+                  </div>
+                  <div class="dbar-row">
+                    <span>Gols Sofridos</span>
+                    <div class="dbar-track"><div class="dbar-fill red" id="bar-ga" style="width:0%"></div></div>
+                    <strong id="stat-ga">0</strong>
+                  </div>
+                  <div class="gd-summary">
+                    <span>Saldo de Gols:</span>
+                    <strong id="stat-gd">0</strong>
+                  </div>
+                </div>
+              </div>
+
+              <div class="table-block">
+                <div class="table-subbar">Últimas Partidas</div>
+                <div id="recent-matches-list" class="recent-list">
+                  <div class="recent-empty">Nenhuma partida concluída ainda.</div>
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
+
+        <!-- FULL SQUAD ROSTER IN MEU TIME -->
+        <article class="panel home-squad-panel">
+          <div class="picker-header">
+            <div>
+              <h2>Elenco do Time (<span id="home-squad-count">0</span> jogadores)</h2>
+              <p class="muted-sub">Jogadores reais extraídos do jogo com posição, foto, poder geral e radar de atributos.</p>
+            </div>
+            <div class="squad-toolbar">
+              <div class="squad-pos-tabs" id="home-squad-pos-tabs">
+                <button type="button" class="cat-btn active" data-pos="all">Todos</button>
+                <button type="button" class="cat-btn" data-pos="STARTERS">Titulares</button>
+                <button type="button" class="cat-btn" data-pos="GOL">GOL</button>
+                <button type="button" class="cat-btn" data-pos="DEF">DEF</button>
+                <button type="button" class="cat-btn" data-pos="MEI">MEI</button>
+                <button type="button" class="cat-btn" data-pos="ATA">ATA</button>
+              </div>
+              <input id="home-squad-search" type="search" placeholder="Buscar jogador..." autocomplete="off">
+            </div>
+          </div>
+          <div id="home-squad-grid" class="squad-players-grid"></div>
+        </article>
+      </section>
+
+      <!-- VIEW 2: MEUS TIMES (3D CARDS CLEAN) -->
+      <section id="view-my-teams" class="lobby-view" hidden>
+        <div class="panel">
+          <div class="picker-header">
+            <div>
+              <h2>Meus Times Desbloqueados</h2>
+              <p class="muted-sub">Selecione qual dos seus clubes entrará em campo como Time Principal.</p>
+            </div>
+            <button type="button" id="go-market-btn" class="btn-primary">+ Comprar Novos Times</button>
+          </div>
+          <div id="my-teams-grid" class="cards-3d-grid my-teams-3d-grid"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: MERCADO DE TIMES (CARDS 3D + RADAR + INFO) -->
+      <section id="view-market" class="lobby-view" hidden>
+        <section class="picker-panel">
+          <div class="picker-header">
+            <h2>Mercado e Todos os Times (<span id="team-count-label">219</span>)</h2>
+            <input id="team-search" type="search" placeholder="Buscar time (ex: Flamengo, Brasil, Real)..." autocomplete="off">
+          </div>
+          <div class="category-tabs" id="category-tabs">
+            <button type="button" class="cat-btn active" data-cat="all">Todos</button>
+            <button type="button" class="cat-btn" data-cat="unlocked">Desbloqueados</button>
+            <button type="button" class="cat-btn" data-cat="Série B">Série B</button>
+            <button type="button" class="cat-btn" data-cat="Série A">Série A</button>
+            <button type="button" class="cat-btn" data-cat="Elite">Clubes Europeus</button>
+            <button type="button" class="cat-btn" data-cat="Seleções">Seleções</button>
+            <button type="button" class="cat-btn" data-cat="Clássicos">Clássicos e Lendas</button>
+          </div>
+          <div id="team-grid" class="market-3d-grid"></div>
+        </section>
+      </section>
+    </div>
+  </main>
+
+  <!-- PRE-MATCH STEP 1: BET SELECTION MODAL -->
+  <div id="bet-modal" class="modal-backdrop" hidden>
+    <div class="modal-card wizard-card">
+      <div class="modal-head">
+        <h2>Etapa 1 • Escolha sua Aposta</h2>
+        <button type="button" id="close-bet-btn" class="btn-ghost-sm">Fechar</button>
+      </div>
+
+      <div class="wizard-team-strip">
+        <img id="bet-player-crest" class="mini-crest-lg" src="" alt="">
+        <div>
+          <span class="tag-xs">SEU TIME PRINCIPAL</span>
+          <strong id="bet-player-name">Time</strong>
+          <div id="bet-rematch-tag" class="rematch-note" hidden>Revanche contra <strong id="bet-rematch-rival"></strong></div>
+        </div>
+      </div>
+
+      <div class="mode-pills">
+        <button type="button" class="mode-pill active" data-mode="normal">
+          <strong>Partida Normal</strong>
+          <span>Partida Oficial • Prêmio 2x</span>
+        </button>
+        <button type="button" class="mode-pill" data-mode="pk">
+          <strong>Só Pênaltis</strong>
+          <span>Decisão Direta • Prêmio 2x</span>
+        </button>
+      </div>
+
+      <div class="bet-amount-box">
+        <label class="field">
+          <span>Valor da Aposta (mín. R$ 10,00)</span>
+          <div class="pix-presets">
+            <button type="button" class="bet-preset" data-cents="1000">R$ 10</button>
+            <button type="button" class="bet-preset" data-cents="2500">R$ 25</button>
+            <button type="button" class="bet-preset active" data-cents="5000">R$ 50</button>
+            <button type="button" class="bet-preset" data-cents="10000">R$ 100</button>
+            <button type="button" class="bet-preset" data-cents="25000">R$ 250</button>
+            <button type="button" id="bet-allin-btn" class="bet-preset">Tudo</button>
+          </div>
+          <input id="bet-custom-input" type="number" min="10" step="5" value="50">
+        </label>
+        <div class="bet-payout-summary">
+          <span>Retorno em caso de vitória (2x):</span>
+          <strong id="bet-payout-val">R$ 100,00</strong>
+        </div>
+        <div id="bet-error" class="form-error" hidden></div>
+      </div>
+
+      <div class="modal-actions-col">
+        <button type="button" id="go-slot-btn" class="btn-primary full">Sortear Adversário</button>
+        <button type="button" id="bet-topup-btn" class="btn-pix full" hidden>Saldo Insuficiente • Depositar via PIX</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRE-MATCH STEP 2: FULL-SCREEN CLEAN RIVAL ROULETTE -->
+  <div id="slot-modal" class="slot-fullscreen" hidden>
+    <div class="slot-arena">
+      <div class="slot-top-bar">
+        <div class="slot-title-wrap">
+          <span class="slot-step-pill">ETAPA 2 • SORTEIO OFICIAL</span>
+          <h2 id="casino-banner-text">SORTEANDO ADVERSÁRIO...</h2>
+          <p class="slot-subtitle">Aposta <strong id="slot-bet-label">R$ 50,00</strong> • <span id="slot-mode-label">Partida Oficial • Prêmio 2x</span></p>
+        </div>
+        <button type="button" id="close-slot-btn" class="btn-ghost-sm">Cancelar</button>
+      </div>
+
+      <div class="casino-machine-full">
+        <div class="roulette-stage">
+          <div class="roulette-pointer" aria-hidden="true"></div>
+          <div id="roulette-track" class="roulette-track"></div>
+        </div>
+
+        <div class="slot-matchup-full" id="slot-matchup">
+          <div class="slot-side-full">
+            <div class="slot-crest-halo">
+              <img id="slot-home-crest" class="slot-crest-xl" src="" alt="">
+            </div>
+            <span class="side-role">SEU TIME</span>
+            <strong id="slot-home-name">Você</strong>
+            <small id="slot-home-ovr">OVR 72</small>
+          </div>
+
+          <div class="slot-vs-xl">VS</div>
+
+          <div class="slot-side-full cpu">
+            <div class="slot-crest-halo rival">
+              <img id="slot-away-crest" class="slot-crest-xl" src="" alt="">
+            </div>
+            <span class="side-role">ADVERSÁRIO</span>
+            <strong id="slot-away-name">Sorteando...</strong>
+            <small id="slot-away-ovr">OVR --</small>
+          </div>
+        </div>
+      </div>
+
+      <div id="slot-feedback" class="form-info" hidden></div>
+
+      <div class="slot-actions-bar">
+        <button type="button" id="slot-back-bet-btn" class="btn-ghost-sm">Alterar aposta</button>
+        <div class="slot-main-btns">
+          <button type="button" id="slot-reroll-btn" class="btn-secondary big">
+            Sortear Outro (3 grátis)
+          </button>
+          <button type="button" id="slot-launch-btn" class="btn-primary big">
+            Ir para o Jogo
+          </button>
+        </div>
+        <span id="slot-reroll-hint" class="slot-hint-right">3 sorteios grátis • Depois R$ 5,00 por giro</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- STARTER TEAM MODAL -->
+  <div id="starter-modal" class="modal-backdrop" hidden>
+    <div class="modal-card starter-card">
+      <div class="starter-head">
+        <img src="/assets/proclash-logo.png" alt="ProClash" class="mini-logo">
+        <h2>Escolha seu Time Inicial da Série B</h2>
+        <p>Você recebeu <strong>R$ 500,00</strong> de bônus. Escolha <strong>1 clube grátis da Série B</strong> para iniciar:</p>
+      </div>
+      <div id="starter-grid" class="starter-grid"></div>
+    </div>
+  </div>
+
+  <!-- PIX DEPOSIT MODAL -->
+  <div id="pix-modal" class="modal-backdrop" hidden>
+    <div class="modal-card pix-card">
+      <div class="modal-head">
+        <h2>Adicionar Saldo via PIX</h2>
+        <button type="button" id="close-pix-btn" class="btn-ghost-sm">Fechar</button>
+      </div>
+      <div id="pix-step-amount">
+        <p class="pix-desc">Escolha um valor para gerar o QR Code PIX:</p>
+        <div class="pix-presets">
+          <button type="button" class="pix-preset" data-cents="2500">R$ 25</button>
+          <button type="button" class="pix-preset active" data-cents="5000">R$ 50</button>
+          <button type="button" class="pix-preset" data-cents="10000">R$ 100</button>
+          <button type="button" class="pix-preset" data-cents="25000">R$ 250</button>
+          <button type="button" class="pix-preset" data-cents="50000">R$ 500</button>
+        </div>
+        <label class="field">
+          <span>Ou digite outro valor (R$)</span>
+          <input id="pix-custom-input" type="number" min="5" max="10000" step="1" value="50">
+        </label>
+        <button type="button" id="pix-generate-btn" class="btn-primary full">Gerar QR Code PIX</button>
+      </div>
+
+      <div id="pix-step-qr" hidden>
+        <div class="qr-box">
+          <img id="pix-qr-img" alt="QR Code PIX" class="qr-img">
+        </div>
+        <div class="pix-amount-badge" id="pix-amount-badge">R$ 50,00</div>
+        <p class="pix-txid" id="pix-txid-label">TXID: ...</p>
+        <div class="brcode-row">
+          <input id="pix-brcode-input" type="text" readonly>
+          <button type="button" id="pix-copy-btn" class="btn-secondary">Copiar</button>
+        </div>
+        <div class="pix-actions">
+          <button type="button" id="pix-confirm-btn" class="btn-primary full">Confirmar Pagamento PIX</button>
+          <button type="button" id="pix-back-btn" class="btn-ghost-sm">Alterar valor</button>
+        </div>
+      </div>
+      <div id="pix-feedback" class="form-info" hidden></div>
+    </div>
+  </div>
+
+  <!-- UNLOCK TEAM MODAL (WITH FULL SQUAD + PLAYER STATS/PHOTOS BEFORE BUYING) -->
+  <div id="unlock-modal" class="modal-backdrop" hidden>
+    <div class="modal-card unlock-card unlock-card-wide">
+      <div class="modal-head">
+        <h2>Detalhes e Compra do Clube</h2>
+        <button type="button" id="close-unlock-btn" class="btn-ghost-sm">Fechar</button>
+      </div>
+      <div class="unlock-top-grid">
+        <div class="unlock-preview">
+          <img id="unlock-crest" class="unlock-crest" src="" alt="">
+          <h3 id="unlock-team-name">Time</h3>
+          <p id="unlock-team-league" class="unlock-league">Série A</p>
+          <div class="unlock-price" id="unlock-price">R$ 300,00</div>
+          <p class="unlock-balance" id="unlock-balance">Seu saldo: R$ 500,00</p>
+        </div>
+        <div class="unlock-radar-panel">
+          <span class="unlock-section-lbl">Força do Clube</span>
+          <div id="unlock-team-radar" class="unlock-radar-slot"></div>
+        </div>
+      </div>
+
+      <div class="unlock-squad-box">
+        <div class="unlock-squad-head">
+          <span class="unlock-section-lbl">Elenco Completo (<span id="unlock-squad-count">0</span> jogadores)</span>
+          <input id="unlock-squad-search" type="search" placeholder="Filtrar jogador..." autocomplete="off">
+        </div>
+        <div id="unlock-squad-grid" class="squad-players-grid compact"></div>
+      </div>
+
+      <div class="unlock-actions">
+        <button type="button" id="unlock-confirm-btn" class="btn-primary full">Desbloquear Clube Agora</button>
+        <button type="button" id="unlock-go-pix-btn" class="btn-pix full" hidden>Adicionar Saldo via PIX</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SQUAD VIEWER MODAL (FOR OWNED/ANY TEAM IN MEUS TIMES / MERCADO) -->
+  <div id="squad-modal" class="modal-backdrop" hidden>
+    <div class="modal-card unlock-card-wide">
+      <div class="modal-head">
+        <div class="squad-modal-brand">
+          <img id="squad-modal-crest" class="mini-crest-lg" src="" alt="">
+          <div>
+            <h2 id="squad-modal-title" class="squad-modal-title">Elenco do Clube</h2>
+            <p id="squad-modal-sub" class="muted-sub">Jogadores e atributos</p>
+          </div>
+        </div>
+        <button type="button" id="close-squad-btn" class="btn-ghost-sm">Fechar</button>
+      </div>
+      <div class="unlock-squad-head">
+        <span class="unlock-section-lbl">Jogadores (<span id="squad-modal-count">0</span>)</span>
+        <input id="squad-modal-search" type="search" placeholder="Buscar jogador..." autocomplete="off">
+      </div>
+      <div id="squad-modal-grid" class="squad-players-grid compact"></div>
+    </div>
+  </div>
+
+  <!-- LOSS REMATCH MODAL -->
+  <div id="revenge-modal" class="modal-backdrop" hidden>
+    <div class="modal-card revenge-card">
+      <div class="revenge-badge">REVANCHE DISPONÍVEL</div>
+      <h2>Você foi derrotado</h2>
+      <p class="revenge-lost-txt">Aposta perdida: <strong id="revenge-bet-lost">R$ 50,00</strong></p>
+
+      <div class="revenge-scoreboard">
+        <div class="rev-side">
+          <img id="revenge-home-crest" class="slot-crest" src="" alt="">
+          <strong id="revenge-home-name">Você</strong>
+        </div>
+        <div class="rev-score">
+          <span id="revenge-score-text">0 x 2</span>
+          <small id="revenge-extra-text"></small>
+        </div>
+        <div class="rev-side">
+          <img id="revenge-away-crest" class="slot-crest" src="" alt="">
+          <strong id="revenge-away-name">Rival</strong>
+        </div>
+      </div>
+
+      <p class="revenge-sub">Deseja enfrentar <strong id="revenge-rival-inline">o mesmo adversário</strong> imediatamente?</p>
+
+      <div class="modal-actions-col">
+        <button type="button" id="revenge-accept-btn" class="btn-primary full">Pedir Revanche Agora</button>
+        <button type="button" id="revenge-home-btn" class="btn-secondary full">Voltar para o Início</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MATCH SCREEN -->
+  <section id="match-screen" class="match-screen is-idle">
+    <div class="match-hud">
+      <div class="hud-score">
+        <img id="hud-home-crest" class="hud-crest" src="" alt="">
+        <span class="hud-team" id="hud-home-name">COR</span>
+        <span class="hud-goals" id="hud-home-goals">0</span>
+        <span class="hud-sep">x</span>
+        <span class="hud-goals" id="hud-away-goals">0</span>
+        <span class="hud-team" id="hud-away-name">GOI</span>
+        <img id="hud-away-crest" class="hud-crest" src="" alt="">
+        <span class="hud-clock" id="hud-clock">Carregando...</span>
+        <span class="hud-bet-pill" id="hud-bet-pill">Aposta R$ 50</span>
+      </div>
+      <div class="hud-controls-hint">
+        <span><kbd>Setas</kbd> Mover</span>
+        <span><kbd>K</kbd> Passe</span>
+        <span><kbd>J</kbd> Chute</span>
+        <span><kbd>I</kbd> Enfiar</span>
+        <span><kbd>L</kbd> Cruzar</span>
+        <span><kbd>Enter</kbd> Start</span>
+        <span><kbd>Q</kbd>/<kbd>E</kbd> L1/R1</span>
+      </div>
+      <div class="hud-actions">
+        <div class="hud-volume-ctrl" title="Volume do jogo">
+          <button type="button" id="hud-mute-btn" class="hud-mute-btn" aria-label="Silenciar jogo" title="Mutar / Desmutar">
+            <svg class="ic-vol-on" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+            <svg class="ic-vol-off" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+          </button>
+          <input type="range" id="hud-volume-slider" class="hud-volume-slider" min="0" max="100" step="5" value="100" aria-label="Volume do jogo">
+        </div>
+        <button type="button" id="hd-filter-btn" class="btn-secondary on" title="Filtro anti-pixelização (Resolução 2x + Suavização)">Filtro HD: ON</button>
+        <button type="button" id="touch-toggle-btn" class="btn-secondary" title="Mostrar ou ocultar controles na tela">Controles Touch</button>
+        <button type="button" id="fs-btn" class="btn-secondary">Tela Cheia</button>
+        <button type="button" id="abort-btn" class="btn-danger">Encerrar</button>
+      </div>
+    </div>
+
+    <div class="emu-stage">
+      <!-- Discreet Corner FPS Indicator -->
+      <div id="corner-fps" class="corner-fps" aria-hidden="true">60 FPS</div>
+      <div id="match-loading" class="match-loading">
+        <div class="icon-spin-wrap lg">
+          <span class="halo-ring"></span>
+          <img src="/assets/proclash-icon.png" alt="ProClash" class="proclash-spin-icon lg">
+        </div>
+        <h2 id="loading-title">Preparando partida...</h2>
+        <div id="match-progress-wrap" class="match-progress-wrap">
+          <div class="cache-progress-bar">
+            <div id="match-progress-fill" class="cache-progress-fill" style="width:10%"></div>
+          </div>
+          <div class="match-progress-meta">
+            <strong id="match-progress-pct">10%</strong>
+          </div>
+        </div>
+        <div id="loading-error-actions" class="loading-error-actions" hidden>
+          <p id="loading-error-msg" class="form-error"></p>
+          <div class="error-btn-row">
+            <button type="button" id="loading-retry-btn" class="btn-primary">Tentar Novamente</button>
+            <button type="button" id="loading-refund-btn" class="btn-secondary">Voltar e Devolver Aposta</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- AUTO-DETECTED MOBILE TOUCH GAMEPAD -->
+      <div id="touch-controls" class="touch-controls" hidden aria-label="Controles Touch">
+        <div class="touch-left-col">
+          <div class="touch-shoulders left">
+            <button type="button" class="touch-shoulder-btn" data-pad="L1">L1 <span>Trocar</span></button>
+            <button type="button" class="touch-shoulder-btn sm" data-pad="L2">L2</button>
+          </div>
+          <div id="touch-stick-zone" class="touch-stick-zone">
+            <div id="touch-stick-base" class="touch-stick-base">
+              <div id="touch-stick-knob" class="touch-stick-knob"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="touch-right-col">
+          <div class="touch-shoulders right">
+            <button type="button" id="touch-skip-btn" class="touch-shoulder-btn skip" data-pad="Start" hidden>Pular</button>
+            <button type="button" class="touch-shoulder-btn sm" data-pad="R2">R2 <span>Colocar</span></button>
+            <button type="button" class="touch-shoulder-btn sprint" data-pad="R1">R1 <span>Correr</span></button>
+          </div>
+          <div class="touch-diamond">
+            <button type="button" class="touch-act-btn btn-tri" data-pad="Triangle">
+              <span class="sym">△</span>
+              <span class="act">Enfiar</span>
+            </button>
+            <button type="button" class="touch-act-btn btn-sq" data-pad="Square">
+              <span class="sym">□</span>
+              <span class="act">Chute</span>
+            </button>
+            <button type="button" class="touch-act-btn btn-cir" data-pad="Circle">
+              <span class="sym">○</span>
+              <span class="act">Cruzar</span>
+            </button>
+            <button type="button" class="touch-act-btn btn-x" data-pad="Cross">
+              <span class="sym">✕</span>
+              <span class="act">Passe</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Early Exit Confirmation Popout -->
+      <div id="abort-confirm-modal" class="modal-backdrop in-match-modal" hidden>
+        <div class="modal-card abort-card">
+          <div class="abort-pill">JOGO PAUSADO</div>
+          <h2>Encerrar a partida agora?</h2>
+          <p id="abort-confirm-desc">Se você sair antes do apito final, perderá automaticamente a sua aposta de <strong>R$ 50,00</strong>.</p>
+          <div class="modal-actions-col">
+            <button type="button" id="abort-resume-btn" class="btn-primary full">Continuar Jogando</button>
+            <button type="button" id="abort-confirm-btn" class="btn-danger full">Sim, Encerrar e Perder Aposta</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 60s Loss Time Countdown (Bottom-Right) -->
+      <div id="losstime-timer" class="losstime-timer" hidden aria-live="off">
+        <span class="lt-label">LOSSTIME</span>
+        <div class="lt-digits"><span id="lt-sec">60</span><span class="lt-dot">.</span><span id="lt-ms">000</span><small>s</small></div>
+      </div>
+
+      <!-- Diagonal Screen Closing + Bouncing Icon + Fim de Jogo -->
+      <div id="match-closing" class="match-closing" hidden>
+        <div class="closing-blade top-left" aria-hidden="true"></div>
+        <div class="closing-blade bottom-right" aria-hidden="true"></div>
+        <div class="closing-center">
+          <div id="closing-icon-stage" class="closing-icon-stage">
+            <img src="/assets/proclash-icon.png" alt="ProClash" class="closing-bounce-icon">
+            <span class="closing-icon-shadow" aria-hidden="true"></span>
+          </div>
+          <div id="closing-final-card" class="closing-final-card" hidden>
+            <span class="closing-badge" id="closing-outcome-badge">FIM DE JOGO</span>
+            <h2 class="closing-title" id="closing-title">FIM DE JOGO</h2>
+            <div class="closing-score-row">
+              <div class="closing-side">
+                <img id="closing-home-crest" src="" alt="" class="closing-crest">
+                <strong id="closing-home-name">POR</strong>
+              </div>
+              <div class="closing-score-val" id="closing-score-val">0 × 0</div>
+              <div class="closing-side">
+                <img id="closing-away-crest" src="" alt="" class="closing-crest">
+                <strong id="closing-away-name">FOR</strong>
+              </div>
+            </div>
+            <div id="closing-wallet-box" class="closing-wallet-box">
+              <div class="closing-wallet-row">
+                <span class="cw-label" id="cw-label">Seu Saldo</span>
+                <div class="cw-balance-wrap">
+                  <span id="cw-coin-chip" class="cw-coin-chip" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none"><circle cx="12" cy="12" r="10" fill="#facc15" stroke="#ca8a04" stroke-width="2"/><text x="12" y="16" text-anchor="middle" font-size="11" font-weight="900" fill="#854d0e">$</text></svg>
+                  </span>
+                  <strong id="cw-balance-val" class="cw-balance-val">R$ 0,00</strong>
+                </div>
+              </div>
+              <div id="cw-delta-pill" class="cw-delta-pill" hidden>+ R$ 0,00</div>
+            </div>
+            <div id="closing-actions" class="closing-actions">
+              <button type="button" id="closing-play-again-btn" class="btn-primary big">Jogar Novamente</button>
+              <button type="button" id="closing-lobby-btn" class="btn-secondary">Voltar ao Lobby</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <iframe id="emu-frame" title="ProClash Engine" src="/emu.html?embedded=1&startmuted=1&bios=/bios.bin&disc=/bomba6.iso&state=/states/uniform.p2s&v=proclash11" allow="autoplay; fullscreen; gamepad"></iframe>
+    </div>
+  </section>
+
+  <script src="/launcher.js?v=proclash22"></script>
+</body>
+</html>
