@@ -911,13 +911,13 @@ self.onmessage = async (e) => {
     for (let attempt = 0; attempt < 8; attempt++) {
       try {
         if (mode === 'writable') {
+          if (typeof handle.createWritable !== 'function') return await createSyncWorkerIsoWriter(existing, tooBig);
           let s;
           try {
             s = await handle.createWritable({ keepExistingData: !tooBig && existing > 0 });
           } catch (e) {
-            // iOS / Safari e outros móveis não suportam createWritable no main thread.
-            // Pula direto para stream via HTTP (sem salvar ISO localmente).
-            return null;
+            if (ISO_LOCK_ERRORS.includes(e?.name)) throw e;
+            return await createSyncWorkerIsoWriter(existing, tooBig).catch(() => null);
           }
           if (tooBig) { await s.truncate(0); existing = 0; }
           return { write: (bytes) => s.write(bytes), close: () => s.close(), abort: () => s.abort() };
@@ -1990,25 +1990,13 @@ self.onmessage = async (e) => {
     }
 
     if (!info) return;
-    if (info.outcome === 'loss') {
-      els.resultBanner.hidden = true;
-      els.revengeBetLost.textContent = formatBRL(info.betCents);
-      setCrestImg(els.revengeHomeCrest, null, state.playerTeam);
-      els.revengeHomeName.textContent = state.playerTeam.name;
-      setCrestImg(els.revengeAwayCrest, null, state.cpuTeam);
-      els.revengeAwayName.textContent = state.cpuTeam.name;
-      els.revengeScoreText.textContent = `${info.hg} × ${info.ag}`;
-      els.revengeExtraText.textContent = info.extraNote || 'Tempo Único';
-      els.revengeRivalInline.textContent = state.cpuTeam.name;
-      els.revengeModal.hidden = false;
-      return;
-    }
-
     els.resultBanner.hidden = false;
     els.resultBanner.className = 'result-banner';
     if (info.outcome === 'win') {
       els.resultBanner.classList.add('win');
       els.resultHeadline.textContent = `Vitória! Você ganhou ${formatBRL(info.payoutCents)}!`;
+    } else if (info.outcome === 'loss') {
+      els.resultHeadline.textContent = `Derrota. Aposta de ${formatBRL(info.betCents)} perdida`;
     } else {
       els.resultBanner.classList.add('draw');
       els.resultHeadline.textContent = `Empate! Aposta de ${formatBRL(info.betCents)} devolvida`;
@@ -2664,9 +2652,11 @@ self.onmessage = async (e) => {
       await sleep(250);
 
       report(90, 'Entrando em campo...');
-      await bridge.pressPad('Circle', 110);
+      const hold = isMobile ? 350 : 110;
+      await bridge.pressPad('Circle', hold);
+      let nextPress = performance.now() + 5000;
 
-      const matchWaitEnd = performance.now() + 90000;
+      const matchWaitEnd = performance.now() + (isMobile ? 240000 : 90000);
       let statsReady = false;
       while (performance.now() < matchWaitEnd) {
         if (!stillActive()) return null;
@@ -2674,6 +2664,11 @@ self.onmessage = async (e) => {
         if (ptr && ptr >= 0x00100000 && ptr < 0x01F00000) {
           statsReady = true;
           break;
+        }
+        // Celular lento pode perder o toque: repete até o jogo responder.
+        if (performance.now() >= nextPress) {
+          await bridge.pressPad('Circle', hold);
+          nextPress = performance.now() + 5000;
         }
         await sleep(80);
       }
@@ -2734,6 +2729,13 @@ self.onmessage = async (e) => {
   }
 
   async function startMatch(isRetry = false) {
+    if (detectMobileOrTouch()) {
+      try {
+        Promise.resolve(document.documentElement.requestFullscreen?.())
+          .then(() => screen.orientation?.lock?.('landscape'))
+          .catch(() => {});
+      } catch {}
+    }
     if ((state.playing && !isRetry) || !state.playerTeam || !state.cpuTeam || !state.user) return;
     const chosenMode = state.mode === 'pk' ? 'pk' : 'normal';
     const betCents = Math.max(1000, state.wizardBetCents);

@@ -1820,3 +1820,22 @@ body.is-touch-device .losstime-timer {
   .gp-dot { width: 14px !important; height: 14px !important; }
   .gp-dot .ic { width: 9px !important; height: 9px !important; }
 }
+
+/* ---- Celular ---- */
+@media (max-width: 720px), (pointer: coarse) and (max-height: 500px) {
+  .lobby { zoom: 0.85; }
+  .modal-card { zoom: 0.85; }
+  .topbar { padding: 4px 8px !important; min-height: 0 !important; gap: 6px; }
+  .topbar-logo { height: 22px; }
+  .topbar .mini-capsule { padding: 2px 8px; min-height: 0; font-size: 11px; }
+  .status-pill, .device-pill, #user-display-name, .topbar-club-name { display: none !important; }
+  .match-hud { padding: 2px 6px !important; min-height: 0 !important; gap: 4px; zoom: 0.72; }
+}
+/* iPhone não trava a orientação: gira a tela da partida */
+@media (orientation: portrait) and (pointer: coarse) {
+  .match-screen:not(.is-idle) {
+    inset: auto; top: 0; left: 100vw;
+    width: 100vh; width: 100dvh; height: 100vw;
+    transform-origin: 0 0; transform: rotate(90deg);
+  }
+}
