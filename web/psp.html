@@ -36,6 +36,7 @@
   <p class="hint">Use os controles do PPSSPP para confirmar o confronto sorteado e iniciar a partida no menu do jogo.</p>
   <script>
     const matchParams = new URLSearchParams(location.search);
+    const setupMode = matchParams.get('setup') === '1';
     const homeName = matchParams.get('homeName');
     const awayName = matchParams.get('awayName');
     const matchMode = matchParams.get('mode') === 'pk' ? 'Pênaltis' : 'Partida normal';
@@ -44,6 +45,10 @@
       matchup.textContent = `Confronto sorteado: ${homeName} × ${awayName} • ${matchMode}`;
       matchup.style.display = 'block';
       document.getElementById('loading-match').textContent = `${homeName} × ${awayName} • ${matchMode}`;
+    }
+    if (setupMode) {
+      document.querySelector('.hint').textContent = 'Modo de configuração: use Save State depois que a partida rápida estiver preparada.';
+      document.getElementById('loading-match').textContent = 'Abra uma partida rápida e salve o estado antes do início do jogo.';
     }
 
     EJS_player = '#game';
@@ -59,34 +64,35 @@
       'ppsspp_language': 'spanish'
     };
     EJS_startOnLoaded = true;
-    EJS_fullscreenOnLoaded = true;
-    EJS_Buttons = {
-      playPause: false,
-      restart: false,
-      mute: false,
-      settings: false,
-      fullscreen: false,
-      saveState: false,
-      loadState: false,
-      screenRecord: false,
-      gamepad: navigator.maxTouchPoints > 0,
-      cheat: false,
-      volume: false,
-      saveSavFiles: false,
-      loadSavFiles: false,
-      quickSave: false,
-      quickLoad: false,
-      screenshot: false,
-      cacheManager: false,
-      exitEmulation: false
-    };
     EJS_onGameStart = function () {
       document.body.classList.add('game-running');
       document.getElementById('loading').hidden = true;
     };
     EJS_browserMode = 'mobile';
     EJS_color = '#1687ff';
+
+    (async () => {
+      let hasStartState = false;
+      if (!setupMode) {
+        try {
+          const config = await fetch('/api/psp-config', { cache: 'no-store' }).then((r) => r.json());
+          hasStartState = !!config.has_start_state;
+        } catch {}
+      }
+      const hideToolbar = hasStartState && !setupMode;
+      if (hasStartState && !setupMode) EJS_loadStateURL = '/psp-start.state';
+      EJS_fullscreenOnLoaded = !setupMode;
+      EJS_Buttons = hideToolbar ? {
+        playPause: false, restart: false, mute: false, settings: false, fullscreen: false,
+        saveState: false, loadState: false, screenRecord: false, gamepad: navigator.maxTouchPoints > 0,
+        cheat: false, volume: false, saveSavFiles: false, loadSavFiles: false,
+        quickSave: false, quickLoad: false, screenshot: false, cacheManager: false,
+        exitEmulation: false
+      } : {};
+      const loader = document.createElement('script');
+      loader.src = 'https://cdn.emulatorjs.org/stable/data/loader.js';
+      document.body.appendChild(loader);
+    })();
   </script>
-  <script src="https://cdn.emulatorjs.org/stable/data/loader.js"></script>
 </body>
 </html>

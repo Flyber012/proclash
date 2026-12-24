@@ -34,6 +34,7 @@ VIRTUAL_FILES = {
     "/bios.bin": ARQUIVOS_DIR / "ps2-0230a-20080220.bin",
     "/bomba6.iso": ARQUIVOS_DIR / "BombaPatch6.iso",
     "/psp.iso": ROOT_DIR / "PSP que quero colocar" / "GAME" / "BOMBA PATCH CANAL DO LZ E FABIO LUCAS 2026 (VENDA PROIBIDA).iso",
+    "/psp-start.state": ROOT_DIR / "PSP que quero colocar" / "PPSSPP_STATE" / "quick-match.state",
 }
 
 mimetypes.add_type("application/wasm", ".wasm")
@@ -146,7 +147,7 @@ class IsolatedRangeHandler(SimpleHTTPRequestHandler):
         req_path = urlparse(getattr(self, "path", "") or "").path
         if req_path.startswith(("/states/", "/assets/", "/fonts/", "/pcsx2-wasm")) or req_path == "/bios.bin":
             self.send_header("Cache-Control", "public, max-age=86400")
-        elif req_path in ("/bomba6.iso", "/psp.iso"):
+        elif req_path in ("/bomba6.iso", "/psp.iso", "/psp-start.state"):
             self.send_header("Cache-Control", "no-store")
         else:
             self.send_header("Cache-Control", "no-cache")
@@ -522,13 +523,17 @@ class IsolatedRangeHandler(SimpleHTTPRequestHandler):
 
     def do_HEAD(self):
         parsed = urlparse(self.path)
-        if parsed.path in ("/bomba6.iso", "/psp.iso"):
-            env_name = "PROCLASH_PSP_ISO_URL" if parsed.path == "/psp.iso" else "PROCLASH_ISO_URL"
+        if parsed.path in ("/bomba6.iso", "/psp.iso", "/psp-start.state"):
+            env_name = {
+                "/bomba6.iso": "PROCLASH_ISO_URL",
+                "/psp.iso": "PROCLASH_PSP_ISO_URL",
+                "/psp-start.state": "PROCLASH_PSP_STATE_URL",
+            }[parsed.path]
             ext_iso = os.environ.get(env_name, "").strip()
             if ext_iso:
                 self._proxy_range(ext_iso, head_only=True)
                 return
-            if parsed.path == "/psp.iso":
+            if parsed.path in ("/psp.iso", "/psp-start.state"):
                 self._serve_local_iso(VIRTUAL_FILES[parsed.path], head_only=True)
                 return
             super().do_HEAD()
@@ -544,13 +549,17 @@ class IsolatedRangeHandler(SimpleHTTPRequestHandler):
 
     def do_GET(self):
         parsed = urlparse(self.path)
-        if parsed.path in ("/bomba6.iso", "/psp.iso"):
-            env_name = "PROCLASH_PSP_ISO_URL" if parsed.path == "/psp.iso" else "PROCLASH_ISO_URL"
+        if parsed.path in ("/bomba6.iso", "/psp.iso", "/psp-start.state"):
+            env_name = {
+                "/bomba6.iso": "PROCLASH_ISO_URL",
+                "/psp.iso": "PROCLASH_PSP_ISO_URL",
+                "/psp-start.state": "PROCLASH_PSP_STATE_URL",
+            }[parsed.path]
             ext_iso = os.environ.get(env_name, "").strip()
             if ext_iso:
                 self._proxy_range(ext_iso)
                 return
-            if parsed.path == "/psp.iso":
+            if parsed.path in ("/psp.iso", "/psp-start.state"):
                 self._serve_local_iso(VIRTUAL_FILES[parsed.path])
                 return
             super().do_GET()
@@ -561,6 +570,10 @@ class IsolatedRangeHandler(SimpleHTTPRequestHandler):
                 self._proxy_range(ext_bios)
                 return
             super().do_GET()
+            return
+        if parsed.path == "/api/psp-config":
+            has_state = bool(os.environ.get("PROCLASH_PSP_STATE_URL", "").strip()) or VIRTUAL_FILES["/psp-start.state"].is_file()
+            self._send_json(HTTPStatus.OK, {"has_start_state": has_state})
             return
         if parsed.path == "/api/me":
             user = db.get_user_by_token(self._session_token())

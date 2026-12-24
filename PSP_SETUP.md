@@ -1,6 +1,12 @@
 # Configurar a ISO de PSP no Render
 
-Os botões de partida do ProClash abrem a configuração, sorteiam o adversário e passam o confronto para Pro Evolution Soccer 2012 PSP. O PPSSPP recebe a ISO em `/psp.iso`, usa espanhol, tenta abrir em tela cheia e oculta a barra de ferramentas do emulador.
+Os botões de partida do ProClash abrem a configuração, sorteiam o adversário e passam o confronto para Pro Evolution Soccer 2012 PSP. O PPSSPP recebe a ISO em `/psp.iso` e usa espanhol. Quando há um estado salvo, o jogo abre em tela cheia e oculta a barra do emulador.
+
+## Criar o estado inicial da partida
+
+O emulador abre uma partida salva automaticamente quando `PROCLASH_PSP_STATE_URL` está configurada. Sem esse estado, a tela normal mantém a barra para permitir navegar pelo PES. Para preparar o estado, abra `/psp.html?setup=1`, navegue até a partida rápida estar configurada e use **Save State** na barra do EmulatorJS. Coloque o arquivo salvo em `PSP que quero colocar/PPSSPP_STATE/quick-match.state` para teste local. Para o Render, envie esse arquivo ao R2 e defina `PROCLASH_PSP_STATE_URL` com a URL pública do objeto.
+
+Sem esse arquivo, o jogo abre na tela inicial do PES.
 
 ## Enviar a ISO para o R2
 

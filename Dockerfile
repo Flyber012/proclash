@@ -5,7 +5,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     HOST=0.0.0.0 \
     PORT=10000 \
     PROCLASH_ISO_URL="" \
-    PROCLASH_PSP_ISO_URL="https://pub-6856496d7d524a94ab080cc1f490f83b.r2.dev/bomba-psp.iso"
+    PROCLASH_PSP_ISO_URL="https://pub-6856496d7d524a94ab080cc1f490f83b.r2.dev/bomba-psp.iso" \
+    PROCLASH_PSP_STATE_URL=""
 
 WORKDIR /app
 
