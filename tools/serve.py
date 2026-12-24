@@ -32,7 +32,7 @@ PLAYERS_MISS_DIR = PLAYERS_DIR / ".miss"
 
 VIRTUAL_FILES = {
     "/bios.bin": ARQUIVOS_DIR / "ps2-0230a-20080220.bin",
-    "/bomba6.iso": ARQUIVOS_DIR / "Bomba Patch 6.iso",
+    "/bomba6.iso": ARQUIVOS_DIR / "BombaPatch6.iso",
 }
 
 mimetypes.add_type("application/wasm", ".wasm")
@@ -473,29 +473,25 @@ class IsolatedRangeHandler(SimpleHTTPRequestHandler):
     def do_HEAD(self):
         parsed = urlparse(self.path)
         if parsed.path == "/bomba6.iso":
-            ext_iso = os.environ.get("PROCLASH_ISO_URL", "").strip()
-            if ext_iso:
-                self._proxy_range(ext_iso, head_only=True)
-                return
+            # Serve local file directly; external URL handling removed
+            super().do_HEAD()
+            return
         if parsed.path == "/bios.bin":
-            ext_bios = os.environ.get("PROCLASH_BIOS_URL", "").strip()
-            if ext_bios:
-                self._proxy_range(ext_bios, head_only=True)
-                return
+            # Serve local file directly; external URL handling removed
+            super().do_HEAD()
+            return
         super().do_HEAD()
 
     def do_GET(self):
         parsed = urlparse(self.path)
         if parsed.path == "/bomba6.iso":
-            ext_iso = os.environ.get("PROCLASH_ISO_URL", "").strip()
-            if ext_iso:
-                self._proxy_range(ext_iso)
-                return
+            # Serve local file directly; external URL handling removed
+            super().do_GET()
+            return
         if parsed.path == "/bios.bin":
-            ext_bios = os.environ.get("PROCLASH_BIOS_URL", "").strip()
-            if ext_bios:
-                self._proxy_range(ext_bios)
-                return
+            # Serve local file directly; external URL handling removed
+            super().do_GET()
+            return
         if parsed.path == "/api/me":
             user = db.get_user_by_token(self._session_token())
             if not user:
