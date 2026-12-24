@@ -10,6 +10,8 @@ import os
 from pathlib import Path
 import re
 import sys
+import urllib.error
+import urllib.request
 from urllib.parse import parse_qs, urlparse
 
 TOOLS_DIR = Path(__file__).resolve().parent
@@ -217,21 +219,70 @@ class IsolatedRangeHandler(SimpleHTTPRequestHandler):
         except Exception as err:
             self._send_json(HTTPStatus.INTERNAL_SERVER_ERROR, {"error": f"Erro interno: {err}"})
 
+    # Streams byte ranges from external object storage (e.g. Cloudflare R2) while keeping the
+    # browser on the same origin: the emulator requires /bomba6.iso to answer 206 + Content-Range.
+    def _proxy_range(self, upstream_url: str, head_only: bool = False):
+        headers = {"User-Agent": "ProClash-Deploy"}
+        if self.headers.get("Range"):
+            headers["Range"] = self.headers["Range"]
+        req = urllib.request.Request(
+            upstream_url,
+            headers=headers,
+            method="HEAD" if head_only else "GET",
+        )
+        try:
+            upstream = urllib.request.urlopen(req, timeout=60)
+        except urllib.error.HTTPError as err:
+            upstream = err  # forward 416 and similar responses with their headers
+        except (urllib.error.URLError, OSError) as err:
+            self.send_error(HTTPStatus.BAD_GATEWAY, f"ISO storage unreachable: {err}")
+            return
+        with upstream:
+            status = upstream.getcode() or HTTPStatus.OK
+            self.send_response(status)
+            for key in ("Content-Type", "Content-Range", "Content-Length", "ETag", "Last-Modified"):
+                val = upstream.headers.get(key)
+                if val:
+                    self.send_header(key, val)
+            if not upstream.headers.get("Content-Length"):
+                self.close_connection = True
+            self.end_headers()  # also sends COOP/COEP/CORP, Accept-Ranges and Cache-Control
+            if head_only or not (200 <= status < 300):
+                return
+            try:
+                while True:
+                    chunk = upstream.read(1024 * 1024)
+                    if not chunk:
+                        break
+                    self.wfile.write(chunk)
+            except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
+                pass
+
+    def do_HEAD(self):
+        parsed = urlparse(self.path)
+        if parsed.path == "/bomba6.iso":
+            ext_iso = os.environ.get("PROCLASH_ISO_URL", "").strip()
+            if ext_iso:
+                self._proxy_range(ext_iso, head_only=True)
+                return
+        if parsed.path == "/bios.bin":
+            ext_bios = os.environ.get("PROCLASH_BIOS_URL", "").strip()
+            if ext_bios:
+                self._proxy_range(ext_bios, head_only=True)
+                return
+        super().do_HEAD()
+
     def do_GET(self):
         parsed = urlparse(self.path)
         if parsed.path == "/bomba6.iso":
             ext_iso = os.environ.get("PROCLASH_ISO_URL", "").strip()
             if ext_iso:
-                self.send_response(HTTPStatus.FOUND)
-                self.send_header("Location", ext_iso)
-                self.end_headers()
+                self._proxy_range(ext_iso)
                 return
         if parsed.path == "/bios.bin":
             ext_bios = os.environ.get("PROCLASH_BIOS_URL", "").strip()
             if ext_bios:
-                self.send_response(HTTPStatus.FOUND)
-                self.send_header("Location", ext_bios)
-                self.end_headers()
+                self._proxy_range(ext_bios)
                 return
         if parsed.path == "/api/me":
             user = db.get_user_by_token(self._session_token())

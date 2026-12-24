@@ -14,18 +14,10 @@ COPY tools ./tools
 COPY web ./web
 COPY Arquivos ./Arquivos
 
-# Baixa a ISO do Release do GitHub durante o build (Render repassa as variaveis de ambiente como build args).
-ARG GH_REPO=""
-ARG GH_TOKEN=""
-ARG GH_TAG="iso"
-ARG ISO_ASSET="bomba6.iso"
-ARG ISO_URL=""
-# (os ARGs viram variaveis de ambiente do RUN; nao escrever $GH_TOKEN aqui para nao vazar no log)
-RUN python tools/fetch_iso.py --build
-
+# A ISO (~1,5 GB) fica no Cloudflare R2 e e lida sob demanda via byte ranges.
+# Defina PROCLASH_ISO_URL = URL publica do objeto no Render (nao baixar no build nem no boot).
 RUN mkdir -p /app/data /app/web/assets/players/.miss
 
 EXPOSE 10000
 
-# Se a ISO nao veio no build, baixa ao iniciar; depois sobe o servidor.
-CMD ["sh", "-c", "python tools/fetch_iso.py && python tools/serve.py"]
+CMD ["python", "tools/serve.py"]
