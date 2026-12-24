@@ -978,10 +978,25 @@ self.onmessage = async (e) => {
       const probe = await fetch('/bomba6.iso', {
         headers: { Range: 'bytes=0-2047' }, cache: 'no-store', signal: ac.signal,
       });
-      const range = /\/(\d+)$/.exec(probe.headers.get('Content-Range') || '');
       probe.body?.cancel().catch(() => {});
-      if (probe.status !== 206 || !range || Number(range[1]) !== OPFS_ISO_SIZE)
-        throw new Error('O servidor não forneceu a ISO completa com suporte a byte ranges.');
+      // Se o servidor não suportar byte ranges ou não retornar 206, pula o download local
+      // e o jogo roda direto via streaming HTTP (sem salvar a ISO no navegador).
+      if (probe.status !== 206) {
+        markIsoCacheUnavailable();
+        return 'skipped';
+      }
+      const range = /\/(\d+)$/.exec(probe.headers.get('Content-Range') || '');
+      if (!range) {
+        markIsoCacheUnavailable();
+        return 'skipped';
+      }
+      const realSize = Number(range[1]);
+      if (realSize !== OPFS_ISO_SIZE) {
+        // Arquivo no servidor tem tamanho diferente do esperado: não é a ISO completa.
+        // Pula o download local e roda via streaming.
+        markIsoCacheUnavailable();
+        return 'skipped';
+      }
 
       if (navigator.storage.estimate) {
         const est = await navigator.storage.estimate();
