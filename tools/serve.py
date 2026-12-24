@@ -2,7 +2,9 @@
 """Local HTTP server for TabStationToo + Bomba Patch 6 launcher."""
 
 import argparse
+from collections import OrderedDict
 from http import HTTPStatus
+from http.client import HTTPConnection, HTTPException, HTTPSConnection
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import json
 import mimetypes
@@ -10,6 +12,7 @@ import os
 from pathlib import Path
 import re
 import sys
+import threading
 import urllib.error
 import urllib.request
 from urllib.parse import parse_qs, urlparse
@@ -42,6 +45,82 @@ mimetypes.add_type("application/octet-stream", ".iso")
 mimetypes.add_type("application/octet-stream", ".bin")
 mimetypes.add_type("application/octet-stream", ".p2s")
 mimetypes.add_type("application/octet-stream", ".data")
+
+# The emulator reads the ISO in many small byte ranges, often repeating the same sectors.
+# Cache aligned 1 MiB blocks in RAM and reuse one HTTPS connection per handler thread so
+# byte-range reads don't pay a fresh TLS handshake (or a round trip to R2) every time.
+ISO_BLOCK_SIZE = 1024 * 1024
+ISO_CACHE_MAX_BYTES = 96 * 1024 * 1024
+ISO_DIRECT_LIMIT = 4 * 1024 * 1024
+ISO_META_LOCK = threading.Lock()
+ISO_BLOCK_CACHE: "OrderedDict[tuple[str, int], bytes]" = OrderedDict()
+ISO_CACHED_BYTES = 0
+ISO_META: dict[str, dict] = {}
+ISO_CONN = threading.local()
+
+
+def _iso_connection(url: str):
+    parsed = urlparse(url)
+    conn = getattr(ISO_CONN, "conn", None)
+    if conn is not None and getattr(ISO_CONN, "host", None) == (parsed.hostname, parsed.port or 443):
+        return conn
+    if conn is not None:
+        try:
+            conn.close()
+        except Exception:
+            pass
+    cls = HTTPSConnection if parsed.scheme == "https" else HTTPConnection
+    conn = cls(parsed.hostname, parsed.port or (443 if parsed.scheme == "https" else 80), timeout=60)
+    ISO_CONN.conn = conn
+    ISO_CONN.host = (parsed.hostname, parsed.port or 443)
+    return conn
+
+
+def _iso_upstream(url: str, rng: str | None = None, method: str = "GET"):
+    """Request the upstream with a persistent connection; returns (status, headers, body)."""
+    parsed = urlparse(url)
+    path = parsed.path or "/"
+    if parsed.query:
+        path += "?" + parsed.query
+    headers = {"User-Agent": "ProClash-Deploy"}
+    if rng:
+        headers["Range"] = rng
+    for attempt in range(2):
+        conn = _iso_connection(url)
+        try:
+            conn.request(method, path, headers=headers)
+            res = conn.getresponse()
+            body = res.read()
+            return res.status, dict(res.getheaders()), body
+        except (OSError, HTTPException) as err:
+            try:
+                conn.close()
+            except Exception:
+                pass
+            ISO_CONN.conn = None
+            if attempt == 1:
+                raise err
+
+
+def _iso_cache_get(key):
+    with ISO_META_LOCK:
+        val = ISO_BLOCK_CACHE.get(key)
+        if val is not None:
+            ISO_BLOCK_CACHE.move_to_end(key)
+        return val
+
+
+def _iso_cache_put(key, data: bytes):
+    global ISO_CACHED_BYTES
+    with ISO_META_LOCK:
+        if key in ISO_BLOCK_CACHE:
+            ISO_BLOCK_CACHE.move_to_end(key)
+            return
+        ISO_BLOCK_CACHE[key] = data
+        ISO_CACHED_BYTES += len(data)
+        while ISO_CACHED_BYTES > ISO_CACHE_MAX_BYTES:
+            _, old = ISO_BLOCK_CACHE.popitem(last=False)
+            ISO_CACHED_BYTES -= len(old)
 
 
 class IsolatedRangeHandler(SimpleHTTPRequestHandler):
@@ -219,16 +298,49 @@ class IsolatedRangeHandler(SimpleHTTPRequestHandler):
         except Exception as err:
             self._send_json(HTTPStatus.INTERNAL_SERVER_ERROR, {"error": f"Erro interno: {err}"})
 
-    # Streams byte ranges from external object storage (e.g. Cloudflare R2) while keeping the
-    # browser on the same origin: the emulator requires /bomba6.iso to answer 206 + Content-Range.
-    def _proxy_range(self, upstream_url: str, head_only: bool = False):
+    def _iso_send(self, status: int, content_length=None, content_range=None, meta=None):
+        self.send_response(status)
+        if meta:
+            self.send_header("Content-Type", meta.get("Content-Type") or "application/octet-stream")
+            for key in ("ETag", "Last-Modified"):
+                if meta.get(key):
+                    self.send_header(key, meta[key])
+        if content_range:
+            self.send_header("Content-Range", content_range)
+        if content_length is not None:
+            self.send_header("Content-Length", str(content_length))
+        elif not (100 <= status < 200 or status in (204, 304)):
+            self.close_connection = True
+        self.end_headers()  # also sends COOP/COEP/CORP, Accept-Ranges and Cache-Control
+
+    def _iso_meta(self, url: str):
+        with ISO_META_LOCK:
+            meta = ISO_META.get(url)
+        if meta:
+            return meta
+        try:
+            status, headers, _ = _iso_upstream(url, method="HEAD")
+        except (OSError, HTTPException) as err:
+            raise RuntimeError(f"ISO storage unreachable: {err}") from err
+        if status >= 400:
+            return {"status": status, "headers": headers, "size": 0}
+        meta = {
+            "status": status,
+            "size": int(headers.get("Content-Length") or 0),
+            "Content-Type": headers.get("Content-Type") or "application/octet-stream",
+            "ETag": headers.get("ETag"),
+            "Last-Modified": headers.get("Last-Modified"),
+        }
+        with ISO_META_LOCK:
+            ISO_META[url] = meta
+        return meta
+
+    def _proxy_direct(self, upstream_url: str, head_only: bool = False):
         headers = {"User-Agent": "ProClash-Deploy"}
         if self.headers.get("Range"):
             headers["Range"] = self.headers["Range"]
         req = urllib.request.Request(
-            upstream_url,
-            headers=headers,
-            method="HEAD" if head_only else "GET",
+            upstream_url, headers=headers, method="HEAD" if head_only else "GET"
         )
         try:
             upstream = urllib.request.urlopen(req, timeout=60)
@@ -246,7 +358,7 @@ class IsolatedRangeHandler(SimpleHTTPRequestHandler):
                     self.send_header(key, val)
             if not upstream.headers.get("Content-Length"):
                 self.close_connection = True
-            self.end_headers()  # also sends COOP/COEP/CORP, Accept-Ranges and Cache-Control
+            self.end_headers()
             if head_only or not (200 <= status < 300):
                 return
             try:
@@ -255,6 +367,104 @@ class IsolatedRangeHandler(SimpleHTTPRequestHandler):
                     if not chunk:
                         break
                     self.wfile.write(chunk)
+            except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
+                pass
+
+    # Streams byte ranges from external object storage (e.g. Cloudflare R2) while keeping the
+    # browser on the same origin: the emulator requires /bomba6.iso to answer 206 + Content-Range.
+    # Small ranges are served from an aligned 1 MiB block cache with read-ahead, avoiding a
+    # round trip to R2 for every disc sector the emulator reads.
+    def _proxy_range(self, upstream_url: str, head_only: bool = False):
+        rng = self.headers.get("Range")
+        if head_only or not rng:
+            if head_only:
+                try:
+                    meta = self._iso_meta(upstream_url)
+                except RuntimeError as err:
+                    self.send_error(HTTPStatus.BAD_GATEWAY, str(err))
+                    return
+                if meta["status"] >= 400:
+                    self._iso_send(meta["status"], meta.get("size"), meta=meta)
+                    return
+                size = meta["size"]
+                if size and rng:
+                    m = re.fullmatch(r"bytes=(\d*)-(\d*)", rng.strip())
+                    if m:
+                        a, b = m.groups()
+                        start = max(0, size - int(b)) if a == "" else int(a)
+                        end = size - 1 if not b else min(int(b), size - 1)
+                        if start >= size or end < start:
+                            self._iso_send(HTTPStatus.REQUESTED_RANGE_NOT_SATISFIABLE,
+                                           0, f"bytes */{size}", meta)
+                            return
+                        self._iso_send(HTTPStatus.PARTIAL_CONTENT, end - start + 1,
+                                       f"bytes {start}-{end}/{size}", meta)
+                        return
+                self._iso_send(HTTPStatus.OK, size if size else None, meta=meta)
+                return
+            self._proxy_direct(upstream_url, head_only=False)
+            return
+
+        try:
+            meta = self._iso_meta(upstream_url)
+        except RuntimeError as err:
+            self.send_error(HTTPStatus.BAD_GATEWAY, str(err))
+            return
+        if meta["status"] >= 400:
+            self._iso_send(meta["status"], meta.get("size"), meta=meta)
+            return
+        size = meta["size"]
+        m = re.fullmatch(r"bytes=(\d*)-(\d*)", rng.strip())
+        if not m or size <= 0:
+            self._proxy_direct(upstream_url)
+            return
+        a, b = m.groups()
+        if a == "":
+            if not b:
+                self._proxy_direct(upstream_url)
+                return
+            start, end = max(0, size - int(b)), size - 1
+        else:
+            start = int(a)
+            end = size - 1 if not b else min(int(b), size - 1)
+        if start >= size or end < start:
+            self._iso_send(HTTPStatus.REQUESTED_RANGE_NOT_SATISFIABLE, 0, f"bytes */{size}", meta)
+            return
+        if end - start + 1 > ISO_DIRECT_LIMIT:
+            self._proxy_direct(upstream_url)
+            return
+
+        try:
+            pieces = []
+            for idx in range(start // ISO_BLOCK_SIZE, end // ISO_BLOCK_SIZE + 1):
+                key = (upstream_url, idx)
+                block = _iso_cache_get(key)
+                if block is None:
+                    bs = idx * ISO_BLOCK_SIZE
+                    be = min(bs + ISO_BLOCK_SIZE - 1, size - 1)
+                    status, headers, body = _iso_upstream(upstream_url, f"bytes={bs}-{be}")
+                    if status != HTTPStatus.PARTIAL_CONTENT:
+                        self._proxy_direct(upstream_url)
+                        return
+                    total = re.search(r"/(\d+)$", headers.get("Content-Range") or "")
+                    if total:
+                        size = int(total.group(1))
+                        meta = dict(meta, size=size)
+                    block = body
+                    _iso_cache_put(key, block)
+                pieces.append(block)
+        except (OSError, HTTPException) as err:
+            self.send_error(HTTPStatus.BAD_GATEWAY, f"ISO storage unreachable: {err}")
+            return
+
+        offset = start % ISO_BLOCK_SIZE
+        want = end - start + 1
+        payload = b"".join(pieces)[offset:offset + want]
+        self._iso_send(HTTPStatus.PARTIAL_CONTENT, len(payload),
+                       f"bytes {start}-{end}/{size}", meta)
+        if not head_only:
+            try:
+                self.wfile.write(payload)
             except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
                 pass
 

@@ -2197,7 +2197,7 @@
       await sleep(700);
     }
 
-    const deadline = performance.now() + 75000;
+    const deadline = performance.now() + 140000;
     let bootTriggered = false;
     while (performance.now() < deadline) {
       if (!stillActive()) return null;
@@ -2257,7 +2257,7 @@
     if (chosenMode === 'pk') {
       report(80, 'Preparando disputa de pênaltis...');
       await bridge.pressPad('Circle', 110);
-      const pkMenuEnd = performance.now() + 30000;
+      const pkMenuEnd = performance.now() + 60000;
       let pkReady = false;
       while (performance.now() < pkMenuEnd) {
         if (!stillActive()) return null;
@@ -2298,7 +2298,7 @@
     } else {
       report(80, 'Carregando gramado e torcida...');
       await bridge.pressPad('Circle', 110);
-      const rosterDeadline = performance.now() + 10000;
+      const rosterDeadline = performance.now() + 30000;
       while (performance.now() < rosterDeadline) {
         if (!stillActive()) return null;
         if (bridge.readU32(ADDR_ROSTER_PTR) !== 0) break;
@@ -2310,7 +2310,7 @@
       report(90, 'Entrando em campo...');
       await bridge.pressPad('Circle', 110);
 
-      const matchWaitEnd = performance.now() + 42000;
+      const matchWaitEnd = performance.now() + 90000;
       let statsReady = false;
       while (performance.now() < matchWaitEnd) {
         if (!stillActive()) return null;
@@ -2328,7 +2328,7 @@
 
       // Let the stadium fade-in complete (up to ~3s or as soon as pitch/cutscene phase activates)
       report(96, 'Preparando pontapé inicial...');
-      const introEnd = performance.now() + 3000;
+      const introEnd = performance.now() + 6000;
       while (performance.now() < introEnd) {
         if (!stillActive()) return null;
         const ph = bridge.readU8(ADDR_PHASE) ?? 0;
