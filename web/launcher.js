@@ -366,7 +366,7 @@
     isoCached: false,
     downloadingIso: false,
     isoDownloadAbort: null,
-    autoIsoStarted: false,
+    isoCacheSkipped: localStorage.getItem('proclash_iso_cache_skipped') === '1',
     prestageToken: 0,
     prestage: null,
     touchEnabled: false,
@@ -679,6 +679,10 @@
   // (~43 MB) and the ISO (1.5 GB) into the browser in one screen, then reloads to activate
   // the local ISO. Once both flags are set this never runs again.
   let firstUpdateRunning = false;
+  function markIsoCacheUnavailable() {
+    state.isoCacheSkipped = true;
+    try { localStorage.setItem('proclash_iso_cache_skipped', '1'); } catch {}
+  }
   async function runFirstTimeUpdate() {
     if (firstUpdateRunning) return;
     firstUpdateRunning = true;
@@ -689,11 +693,24 @@
     setCacheProgress(0, 'Preparando...');
     try {
       if (!state.localCached) await downloadAssetsToLocal();
-      if (!state.isoCached) await downloadIsoToOpfs();
+      let skipped = state.isoCacheSkipped;
+      if (!state.isoCached && !skipped) {
+        const result = await downloadIsoToOpfs();
+        skipped = result === 'skipped';
+      }
       els.firstUpdateTitle.textContent = 'Tudo pronto!';
-      els.firstUpdateDesc.textContent = 'Atualização concluída. Abrindo o jogo...';
+      els.firstUpdateDesc.textContent = skipped && !state.isoCached
+        ? 'Este navegador não permite salvar a ISO (1,5 GB) no aparelho. O jogo vai rodar direto pela internet — sem baixar nada para o computador.'
+        : 'Atualização concluída. Abrindo o jogo...';
       setCacheProgress(100, 'Jogo atualizado!');
-      setTimeout(() => location.reload(), 1200);
+      setTimeout(() => {
+        if (!state.isoCached) {
+          els.firstUpdateModal.hidden = true;
+          openBetModal();
+        } else {
+          location.reload();
+        }
+      }, 1500);
     } catch (err) {
       els.firstUpdateTitle.textContent = 'Não foi possível atualizar';
       els.firstUpdateDesc.textContent = (err && err.message)
@@ -793,27 +810,163 @@
     }
   }
 
+  // Browsers expose different OPFS write APIs: Chrome has createWritable() on the main thread,
+  // Safari/iOS only exposes createSyncAccessHandle() inside dedicated workers (no createWritable).
+  let isoWriterModePromise = null;
+  function detectIsoWriterMode() {
+    if (isoWriterModePromise) return isoWriterModePromise;
+    isoWriterModePromise = (async () => {
+      try {
+        const root = await navigator.storage.getDirectory();
+        const h = await root.getFileHandle(OPFS_ISO_NAME, { create: true });
+        if (typeof h.createWritable === 'function') return 'writable';
+        if (typeof h.createSyncAccessHandle === 'function') return 'sync';
+        if (typeof Worker !== 'undefined') {
+          const src = `self.onmessage=()=>{navigator.storage.getDirectory().then(r=>r.getFileHandle(${JSON.stringify(OPFS_ISO_NAME)},{create:true})).then(h=>postMessage(typeof h.createSyncAccessHandle==='function'?'sync-worker':'none')).catch(()=>postMessage('none'));};`;
+          const url = URL.createObjectURL(new Blob([src], { type: 'application/javascript' }));
+          const worker = new Worker(url);
+          try {
+            return await Promise.race([
+              new Promise((res) => worker.addEventListener('message', (e) => res(e.data), { once: true })),
+              sleep(2500).then(() => 'none'),
+            ]);
+          } finally {
+            worker.terminate();
+            URL.revokeObjectURL(url);
+          }
+        }
+      } catch {}
+      return 'none';
+    })();
+    return isoWriterModePromise;
+  }
+
+  // Dedicated worker that holds a sync access handle and writes chunks in order at exact offsets.
+  async function createSyncWorkerIsoWriter(existing, tooBig) {
+    const src = `
+let access = null, offset = 0;
+self.onmessage = async (e) => {
+  const m = e.data;
+  try {
+    if (m.type === 'open') {
+      const root = await navigator.storage.getDirectory();
+      const h = await root.getFileHandle(${JSON.stringify(OPFS_ISO_NAME)}, { create: true });
+      access = h.createSyncAccessHandle();
+      if (m.truncate) access.truncate(0);
+      offset = m.truncate ? 0 : m.offset;
+      postMessage({ type: 'ok' });
+    } else if (m.type === 'write') {
+      const bytes = new Uint8Array(m.buf);
+      let off = 0;
+      while (off < bytes.byteLength) off += access.write(bytes.subarray(off), { at: offset + off });
+      offset += bytes.byteLength;
+      postMessage({ type: 'ok' });
+    } else if (m.type === 'close' || m.type === 'abort') {
+      if (access) { if (m.type === 'close') access.flush(); access.close(); access = null; }
+      postMessage({ type: 'ok' });
+    }
+  } catch (err) {
+    postMessage({ type: 'error', name: err.name, message: err.message });
+  }
+};`;
+    const url = URL.createObjectURL(new Blob([src], { type: 'application/javascript' }));
+    const worker = new Worker(url);
+    const send = (msg, transfer = []) => new Promise((resolve, reject) => {
+      const onMessage = (e) => {
+        worker.removeEventListener('message', onMessage);
+        if (e.data?.type === 'error')
+          reject(Object.assign(new Error(e.data.message), { name: e.data.name }));
+        else resolve(e.data);
+      };
+      worker.addEventListener('message', onMessage);
+      worker.postMessage(msg, transfer);
+    });
+    let closed = false;
+    const finish = async (type) => {
+      if (closed) return;
+      closed = true;
+      await send({ type }).catch(() => {});
+      worker.terminate();
+      URL.revokeObjectURL(url);
+    };
+    try {
+      await send({ type: 'open', offset: existing, truncate: tooBig });
+    } catch (err) {
+      await finish('abort');
+      throw err;
+    }
+    return {
+      write: (bytes) => send({ type: 'write', buf: bytes.buffer }, [bytes.buffer]),
+      close: () => finish('close'),
+      abort: () => finish('abort'),
+    };
+  }
+
+  const ISO_LOCK_ERRORS = ['NoModificationAllowedError', 'InvalidStateError', 'NotAllowedError', 'AbortError'];
+
+  async function openIsoWriter(handle, existing, tooBig) {
+    const mode = await detectIsoWriterMode();
+    if (mode === 'none') return null;
+    let lastErr;
+    for (let attempt = 0; attempt < 8; attempt++) {
+      try {
+        if (mode === 'writable') {
+          const s = await handle.createWritable({ keepExistingData: !tooBig && existing > 0 });
+          if (tooBig) { await s.truncate(0); existing = 0; }
+          return { write: (bytes) => s.write(bytes), close: () => s.close(), abort: () => s.abort() };
+        }
+        if (mode === 'sync') {
+          const access = await handle.createSyncAccessHandle();
+          if (tooBig) { access.truncate(0); existing = 0; }
+          let pos = existing;
+          return {
+            write: async (bytes) => {
+              let off = 0;
+              while (off < bytes.byteLength) off += access.write(bytes.subarray(off), { at: pos + off });
+              pos += bytes.byteLength;
+            },
+            close: async () => { access.flush(); access.close(); },
+            abort: async () => access.close(),
+          };
+        }
+        return await createSyncWorkerIsoWriter(existing, tooBig);
+      } catch (err) {
+        lastErr = err;
+        if (!ISO_LOCK_ERRORS.includes(err?.name)) throw err;
+        await sleep(600 * (attempt + 1));
+      }
+    }
+    if (lastErr?.name === 'NoModificationAllowedError' || lastErr?.name === 'InvalidStateError')
+      throw new Error('A ISO está em uso por outra aba do navegador. Feche as outras abas do ProClash e tente novamente.');
+    throw lastErr;
+  }
+
   // Stores the full 1.5 GB ISO in Origin Private File System so the PS2 emulator reads it
   // locally (~1-2 ms/sector) instead of paying an HTTP round trip per disc read.
-  // Stores the full 1.5 GB ISO in Origin Private File System so the PS2 emulator reads it
-  // locally (~1-2 ms/sector) instead of paying an HTTP round trip per disc read.
+  // Returns 'skipped' when this browser cannot store the ISO (the game then streams it normally).
   async function downloadIsoToOpfs() {
-    if (state.downloadingIso || !navigator.storage?.getDirectory) return;
+    if (state.downloadingIso || !navigator.storage?.getDirectory) {
+      markIsoCacheUnavailable();
+      return 'skipped';
+    }
     state.downloadingIso = true;
     const ac = new AbortController();
     state.isoDownloadAbort = ac;
     setCacheProgress(0, 'Verificando a ISO...');
 
-    let writable = null;
+    let writer = null;
     const run = async () => {
       // Another tab (or a previous reload) may have finished this while we waited for the lock.
       if (localStorage.getItem(OPFS_ISO_READY_KEY) === '1') {
         await checkOpfsIsoStatus();
         if (state.isoCached) {
           setCacheProgress(100, 'ISO salva no navegador!');
-          return;
+          return true;
         }
       }
+
+      const mode = await detectIsoWriterMode();
+      if (mode === 'none') return 'skipped';
 
       const probe = await fetch('/bomba6.iso', {
         headers: { Range: 'bytes=0-2047' }, cache: 'no-store', signal: ac.signal,
@@ -826,34 +979,16 @@
       if (navigator.storage.estimate) {
         const est = await navigator.storage.estimate();
         if (est.quota && est.usage !== undefined && est.quota - est.usage < OPFS_ISO_SIZE + 64 * 1024 * 1024)
-          throw new Error('Sem espaço suficiente no navegador para salvar a ISO (1,5 GB).');
+          return 'skipped';
       }
 
       const root = await navigator.storage.getDirectory();
       const handle = await root.getFileHandle(OPFS_ISO_NAME, { create: true });
       let existing = (await handle.getFile()).size;
       const tooBig = existing > OPFS_ISO_SIZE;
-      // createWritable() throws InvalidStateError while another tab / sync access handle still
-      // holds the OPFS file lock (common right after a reload). Wait for it to be released.
-      let lockErr;
-      for (let attempt = 0; attempt < 8; attempt++) {
-        try {
-          writable = await handle.createWritable({ keepExistingData: !tooBig && existing > 0 });
-          if (tooBig) {
-            await writable.truncate(0);
-            existing = 0;
-          }
-          lockErr = null;
-          break;
-        } catch (err) {
-          lockErr = err;
-          if (!['NoModificationAllowedError', 'InvalidStateError', 'NotAllowedError', 'AbortError'].includes(err?.name))
-            throw err;
-          await sleep(600 * (attempt + 1));
-        }
-      }
-      if (lockErr)
-        throw new Error('A ISO está em uso por outra aba do navegador. Feche as outras abas do ProClash e tente novamente.');
+      writer = await openIsoWriter(handle, existing, tooBig);
+      if (!writer) return 'skipped';
+      if (tooBig) existing = 0;
 
       setCacheProgress(Math.round((existing / OPFS_ISO_SIZE) * 100),
         existing > 0 ? `Retomando de ${(existing / 1048576).toFixed(0)} MB...` : 'Baixando ISO (1,5 GB)...');
@@ -905,30 +1040,32 @@
         }
         queue.delete(nextWrite);
         if (entry.error) throw entry.error;
-        await writable.write(new Uint8Array(entry.buf));
+        await writer.write(new Uint8Array(entry.buf));
         nextWrite += entry.buf.byteLength;
         progressBytes += entry.buf.byteLength;
         setCacheProgress(Math.min(100, Math.round((progressBytes / OPFS_ISO_SIZE) * 100)),
           `Baixando ISO • ${(progressBytes / 1048576).toFixed(0)} MB / 1552 MB`);
       }
       if (ac.signal.aborted) throw new Error('Download cancelado.');
-      await writable.close();
-      writable = null;
+      await writer.close();
+      writer = null;
       const f = await handle.getFile();
       if (f.size !== OPFS_ISO_SIZE) throw new Error(`Arquivo salvo incompleto (${f.size} bytes).`);
       localStorage.setItem(OPFS_ISO_READY_KEY, '1');
       state.isoCached = true;
       setCacheProgress(100, 'ISO salva no navegador!');
+      return true;
     };
 
     try {
       // Serialize writes across tabs so two open ProClash tabs never fight over the OPFS file.
-      if (navigator.locks?.request)
-        await navigator.locks.request('proclash-opfs-iso-writer', run);
-      else
-        await run();
+      const result = navigator.locks?.request
+        ? await navigator.locks.request('proclash-opfs-iso-writer', run)
+        : await run();
+      if (result === 'skipped') markIsoCacheUnavailable();
+      return result;
     } catch (err) {
-      if (writable) await writable.abort().catch(() => {}); // keeps the partial file for resuming
+      if (writer) await writer.abort().catch(() => {}); // keeps the partial file for resuming
       state.isoCached = false;
       try { localStorage.removeItem(OPFS_ISO_READY_KEY); } catch {}
       els.cacheProgressLabel.textContent = `Erro ao baixar ISO: ${err.message}`;
@@ -1346,7 +1483,7 @@
   function openBetModal(rematchRival = null, forcedMode = null) {
     if (!state.playerTeam || !state.user) return;
     // First time the player clicks Play: install the game files + ISO in the browser once.
-    if (!state.localCached || !state.isoCached) {
+    if (!state.localCached || (!state.isoCached && !state.isoCacheSkipped)) {
       runFirstTimeUpdate();
       return;
     }
