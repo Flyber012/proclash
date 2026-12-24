@@ -14,19 +14,31 @@
     h1 { margin: 0; font-size: 1rem; }
     #game { width: 100%; height: calc(100vh - 92px); min-height: 320px; background: #000; }
     .hint { margin: 0; padding: 8px 14px; color: #cbd5e1; font-size: .8rem; text-align: center; }
+    #matchup { display: none; padding: 8px 14px; color: #bfdbfe; text-align: center; font-weight: 700; }
   </style>
 </head>
 <body>
   <header><a href="/">← ProClash</a><h1>Bomba Patch PSP</h1></header>
+  <div id="matchup"></div>
   <div id="game" aria-label="Emulador PSP"></div>
-  <p class="hint">No celular, use os controles virtuais do emulador. A primeira inicialização baixa o core PSP.</p>
+  <p class="hint">Use os controles do PPSSPP para confirmar o confronto sorteado e iniciar a partida no menu do jogo.</p>
   <script>
+    const matchParams = new URLSearchParams(location.search);
+    const homeName = matchParams.get('homeName');
+    const awayName = matchParams.get('awayName');
+    const matchMode = matchParams.get('mode') === 'pk' ? 'Pênaltis' : 'Partida normal';
+    if (homeName && awayName) {
+      const matchup = document.getElementById('matchup');
+      matchup.textContent = `Confronto sorteado: ${homeName} × ${awayName} • ${matchMode}`;
+      matchup.style.display = 'block';
+    }
+
     EJS_player = '#game';
     EJS_core = 'psp';
     EJS_gameUrl = '/psp.iso';
     EJS_gameName = 'Bomba Patch PSP';
     EJS_pathtodata = 'https://cdn.emulatorjs.org/stable/data/';
-    EJS_language = 'pt-BR';
+    EJS_language = 'es-ES';
     EJS_threads = true;
     EJS_cacheConfig = { enabled: true, cacheMaxSizeMB: 1024, cacheMaxAgeMins: 7200 };
     EJS_externalFiles = {
@@ -34,7 +46,8 @@
     };
     EJS_defaultOptions = {
       'ppsspp_texture_replacement': 'enabled',
-      'ppsspp_internal_resolution': '480x272'
+      'ppsspp_internal_resolution': '480x272',
+      'ppsspp_language': 'spanish'
     };
     EJS_startOnLoaded = true;
     EJS_browserMode = 'mobile';

@@ -178,7 +178,6 @@
 
     slotModal: $('slot-modal'),
     closeSlotBtn: $('close-slot-btn'),
-    slotBetLabel: $('slot-bet-label'),
     slotModeLabel: $('slot-mode-label'),
     casinoBannerText: $('casino-banner-text'),
     rouletteTrack: $('roulette-track'),
@@ -685,7 +684,7 @@
     try { localStorage.setItem('proclash_iso_cache_skipped', '1'); } catch {}
   }
   function runFirstTimeUpdate() {
-    openPspGame();
+    openPspSetup();
   }
 
   async function checkOpfsIsoStatus() {
@@ -1452,36 +1451,38 @@ self.onmessage = async (e) => {
   }
 
   // ---------------- PRE-MATCH WIZARD: BET -> FULL-SCREEN ANIMATED DRAW ----------------
-  function syncBetUi() {
-    const cents = Math.max(1000, Math.round(Number(els.betCustomInput.value || 50) * 100));
-    state.wizardBetCents = cents;
-    els.betPayoutVal.textContent = formatBRL(cents * 2);
-
-    for (const b of document.querySelectorAll('.bet-preset[data-cents]')) {
-      b.classList.toggle('active', Number(b.dataset.cents) === cents);
+  function openPspSetup(forcedMode = 'normal') {
+    if (!state.playerTeam || !state.user) return;
+    state.mode = forcedMode === 'pk' ? 'pk' : 'normal';
+    for (const pill of document.querySelectorAll('.mode-pill')) {
+      pill.classList.toggle('active', pill.dataset.mode === state.mode);
     }
-
-    const bal = state.user ? state.user.balance_cents : 0;
-    const missing = cents > bal;
-    els.betTopupBtn.hidden = !missing;
-    els.betError.hidden = !missing;
-    if (missing) {
-      els.betError.textContent = `Saldo insuficiente (${formatBRL(bal)} disponível). Reduza a aposta ou deposite via PIX.`;
-    }
+    setCrestImg(els.betPlayerCrest, null, state.playerTeam);
+    els.betPlayerName.textContent = `${state.playerTeam.name} (OVR ${teamStatsOf(state.playerTeam).ovr})`;
+    els.betModal.hidden = false;
   }
 
-  function openPspGame() {
-    window.location.assign('/psp.html');
+  function startPspMatch() {
+    if (!state.playerTeam || !state.cpuTeam) return;
+    const params = new URLSearchParams({
+      home: String(state.playerTeam.index),
+      away: String(state.cpuTeam.index),
+      homeName: state.playerTeam.name,
+      awayName: state.cpuTeam.name,
+      mode: state.mode === 'pk' ? 'pk' : 'normal',
+    });
+    window.location.assign(`/psp.html?${params}`);
   }
 
   function updateRerollUi() {
     if (state.freeRerollsLeft > 0) {
       els.slotRerollBtn.textContent = `Sortear Outro (${state.freeRerollsLeft} grátis)`;
-      els.slotRerollHint.textContent = `${state.freeRerollsLeft} sorteios grátis restantes • Depois R$ 5,00 por giro`;
+      els.slotRerollHint.textContent = `${state.freeRerollsLeft} sorteios grátis restantes`;
     } else {
-      els.slotRerollBtn.textContent = 'Sortear Outro (R$ 5,00)';
-      els.slotRerollHint.textContent = 'Giros grátis esgotados • Cada novo giro custa R$ 5,00';
+      els.slotRerollBtn.textContent = 'Sorteios grátis esgotados';
+      els.slotRerollHint.textContent = 'O adversário sorteado foi definido';
     }
+    els.slotRerollBtn.disabled = !state.freeRerollsLeft || state.slotSpinning;
   }
 
   async function spinCasinoSlot() {
@@ -1538,19 +1539,14 @@ self.onmessage = async (e) => {
     els.slotAwayOvr.textContent = `${finalRival.league || ''} • OVR ${teamStatsOf(finalRival).ovr}`;
     els.casinoBannerText.textContent = `CONFRONTO DEFINIDO: ${finalRival.name.toUpperCase()}`;
 
-    updateRerollUi();
-    els.slotRerollBtn.disabled = false;
-    els.slotLaunchBtn.disabled = false;
     state.slotSpinning = false;
-
-    // Immediately pre-stage the drawn match quietly (muted) in background!
-    startBackgroundPrestage(state.playerTeam, finalRival, state.mode);
+    updateRerollUi();
+    els.slotLaunchBtn.disabled = false;
   }
 
   function openSlotModal() {
     state.freeRerollsLeft = 3;
-    els.slotBetLabel.textContent = formatBRL(state.wizardBetCents);
-    els.slotModeLabel.textContent = state.mode === 'pk' ? 'Só Pênaltis • Prêmio 2x' : 'Partida Oficial • Prêmio 2x';
+    els.slotModeLabel.textContent = state.mode === 'pk' ? 'Pênaltis PSP' : 'Partida PSP';
     setCrestImg(els.slotHomeCrest, null, state.playerTeam);
     els.slotHomeName.textContent = state.playerTeam.name;
     els.slotHomeOvr.textContent = `OVR ${teamStatsOf(state.playerTeam).ovr}`;
@@ -1927,7 +1923,7 @@ self.onmessage = async (e) => {
     if (openPlayAgain) {
       els.resultBanner.hidden = true;
       els.revengeModal.hidden = true;
-      openPspGame();
+      openPspSetup(state.mode === 'pk' ? 'pk' : 'normal');
       return;
     }
 
@@ -2899,8 +2895,8 @@ self.onmessage = async (e) => {
     for (const btn of document.querySelectorAll('.pes19-nav .pill-tab[data-view]')) {
       btn.addEventListener('click', () => switchLobbyView(btn.dataset.view));
     }
-    wireCard3D(els.cardPlayNormal, openPspGame);
-    wireCard3D(els.cardPlayPk, openPspGame);
+    wireCard3D(els.cardPlayNormal, () => openPspSetup('normal'));
+    wireCard3D(els.cardPlayPk, () => openPspSetup('pk'));
     wireCard3D(els.cardMyTeams, () => switchLobbyView('my-teams'));
     wireCard3D(els.cardMarket, () => switchLobbyView('market'));
 
@@ -2923,7 +2919,7 @@ self.onmessage = async (e) => {
 
     els.firstUpdateRetryBtn.addEventListener('click', runFirstTimeUpdate);
 
-    els.heroPlayBtn.addEventListener('click', openPspGame);
+    els.heroPlayBtn.addEventListener('click', () => openPspSetup('normal'));
 
     // Step 1: Bet Modal
     els.closeBetBtn.addEventListener('click', () => { els.betModal.hidden = true; });
@@ -2934,34 +2930,7 @@ self.onmessage = async (e) => {
         state.mode = pill.dataset.mode === 'pk' ? 'pk' : 'normal';
       });
     }
-    for (const b of document.querySelectorAll('.bet-preset[data-cents]')) {
-      b.addEventListener('click', () => {
-        els.betCustomInput.value = String(Number(b.dataset.cents) / 100);
-        syncBetUi();
-      });
-    }
-    els.betAllinBtn.addEventListener('click', () => {
-      const balReais = Math.max(10, Math.floor((state.user?.balance_cents || 1000) / 100));
-      els.betCustomInput.value = String(balReais);
-      syncBetUi();
-    });
-    els.betCustomInput.addEventListener('input', syncBetUi);
-    els.betTopupBtn.addEventListener('click', () => {
-      const needed = Math.max(500, state.wizardBetCents - (state.user?.balance_cents || 0));
-      els.betModal.hidden = true;
-      openPixModal(needed);
-    });
     els.goSlotBtn.addEventListener('click', () => {
-      syncBetUi();
-      if (!state.user || state.user.balance_cents < state.wizardBetCents) {
-        els.betError.hidden = false;
-        return;
-      }
-      if (state.rematchLockedRival) {
-        state.cpuTeam = state.rematchLockedRival;
-        startMatch(false);
-        return;
-      }
       openSlotModal();
     });
 
@@ -2979,29 +2948,12 @@ self.onmessage = async (e) => {
       els.betModal.hidden = false;
     });
     els.slotRerollBtn.addEventListener('click', async () => {
-      if (state.slotSpinning) return;
-      els.slotFeedback.hidden = true;
-      if (state.freeRerollsLeft > 0) {
-        state.freeRerollsLeft -= 1;
-        await spinCasinoSlot();
-      } else {
-        try {
-          els.slotRerollBtn.disabled = true;
-          const res = await api('/api/matches/reroll', { method: 'POST', body: '{}' });
-          state.user = res.user;
-          updateUserHeader();
-          els.slotFeedback.textContent = 'R$ 5,00 debitados para novo sorteio.';
-          els.slotFeedback.hidden = false;
-          await spinCasinoSlot();
-        } catch (err) {
-          els.slotRerollBtn.disabled = false;
-          els.slotFeedback.textContent = err.message;
-          els.slotFeedback.hidden = false;
-        }
-      }
+      if (state.slotSpinning || state.freeRerollsLeft <= 0) return;
+      state.freeRerollsLeft -= 1;
+      await spinCasinoSlot();
     });
     els.slotLaunchBtn.addEventListener('click', () => {
-      if (!state.slotSpinning) startMatch(false);
+      if (!state.slotSpinning) startPspMatch();
     });
 
     // Match Load Retry & Refund
