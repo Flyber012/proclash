@@ -1,6 +1,6 @@
 # Configurar a ISO de PSP no Render
 
-Os botões de partida do ProClash abrem a configuração, sorteiam o adversário e passam o confronto para Pro Evolution Soccer 2012 PSP. O PPSSPP recebe a ISO em `/psp.iso`, está configurado em espanhol e inicia a imagem automaticamente.
+Os botões de partida do ProClash abrem a configuração, sorteiam o adversário e passam o confronto para Pro Evolution Soccer 2012 PSP. O PPSSPP recebe a ISO em `/psp.iso`, usa espanhol, tenta abrir em tela cheia e oculta a barra de ferramentas do emulador.
 
 ## Enviar a ISO para o R2
 
