@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#07111f">
-  <title>ProClash PSP</title>
+  <title>Pro Evolution Soccer 2012 PSP</title>
   <style>
     :root { color-scheme: dark; font-family: system-ui, sans-serif; background: #07111f; color: #f8fafc; }
     * { box-sizing: border-box; }
@@ -18,7 +18,7 @@
   </style>
 </head>
 <body>
-  <header><a href="/">← ProClash</a><h1>Bomba Patch PSP</h1></header>
+  <header><a href="/">← ProClash</a><h1>Pro Evolution Soccer 2012</h1></header>
   <div id="matchup"></div>
   <div id="game" aria-label="Emulador PSP"></div>
   <p class="hint">Use os controles do PPSSPP para confirmar o confronto sorteado e iniciar a partida no menu do jogo.</p>
@@ -36,16 +36,12 @@
     EJS_player = '#game';
     EJS_core = 'psp';
     EJS_gameUrl = '/psp.iso';
-    EJS_gameName = 'Bomba Patch PSP';
+    EJS_gameName = 'Pro Evolution Soccer 2012';
     EJS_pathtodata = 'https://cdn.emulatorjs.org/stable/data/';
     EJS_language = 'es-ES';
     EJS_threads = true;
-    EJS_cacheConfig = { enabled: true, cacheMaxSizeMB: 1024, cacheMaxAgeMins: 7200 };
-    EJS_externalFiles = {
-      '/home/web_user/retroarch/userdata/saves/': '/psp-data.zip'
-    };
+    EJS_cacheConfig = { enabled: true, cacheMaxSizeMB: 2048, cacheMaxAgeMins: 7200 };
     EJS_defaultOptions = {
-      'ppsspp_texture_replacement': 'enabled',
       'ppsspp_internal_resolution': '480x272',
       'ppsspp_language': 'spanish'
     };
