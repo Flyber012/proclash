@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#07111f">
+  <title>ProClash PSP</title>
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, sans-serif; background: #07111f; color: #f8fafc; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; }
+    header { display: flex; align-items: center; gap: 14px; padding: 12px max(16px, env(safe-area-inset-left)); }
+    header a { color: #93c5fd; text-decoration: none; font-weight: 700; }
+    h1 { margin: 0; font-size: 1rem; }
+    #game { width: 100%; height: calc(100vh - 92px); min-height: 320px; background: #000; }
+    .hint { margin: 0; padding: 8px 14px; color: #cbd5e1; font-size: .8rem; text-align: center; }
+  </style>
+</head>
+<body>
+  <header><a href="/">← ProClash</a><h1>Bomba Patch PSP</h1></header>
+  <div id="game" aria-label="Emulador PSP"></div>
+  <p class="hint">No celular, use os controles virtuais do emulador. A primeira inicialização baixa o core PSP.</p>
+  <script>
+    EJS_player = '#game';
+    EJS_core = 'psp';
+    EJS_gameUrl = '/psp.iso';
+    EJS_gameName = 'Bomba Patch PSP';
+    EJS_pathtodata = 'https://cdn.emulatorjs.org/stable/data/';
+    EJS_language = 'pt-BR';
+    EJS_threads = true;
+    EJS_cacheConfig = { enabled: true, cacheMaxSizeMB: 1024, cacheMaxAgeMins: 7200 };
+    EJS_startOnLoaded = true;
+    EJS_browserMode = 'mobile';
+    EJS_color = '#1687ff';
+  </script>
+  <script src="https://cdn.emulatorjs.org/stable/data/loader.js"></script>
+</body>
+</html>

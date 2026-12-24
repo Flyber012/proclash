@@ -4,7 +4,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     HOST=0.0.0.0 \
     PORT=10000 \
-    PROCLASH_ISO_URL=
+    PROCLASH_ISO_URL="" \
+    PROCLASH_PSP_ISO_URL=""
 
 WORKDIR /app
 
@@ -15,8 +16,8 @@ COPY tools ./tools
 COPY web ./web
 COPY Arquivos ./Arquivos
 
-# A ISO (~1,5 GB) fica no Cloudflare R2 e e lida sob demanda via byte ranges.
-# Defina PROCLASH_ISO_URL = URL publica do objeto no Render (nao baixar no build nem no boot).
+# As ISOs ficam no Cloudflare R2 e sao lidas sob demanda via byte ranges.
+# Configure PROCLASH_ISO_URL (PS2) e PROCLASH_PSP_ISO_URL (PSP) no Render.
 RUN mkdir -p /app/data /app/web/assets/players/.miss
 
 EXPOSE 10000

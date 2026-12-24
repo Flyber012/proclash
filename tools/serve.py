@@ -33,6 +33,7 @@ PLAYERS_MISS_DIR = PLAYERS_DIR / ".miss"
 VIRTUAL_FILES = {
     "/bios.bin": ARQUIVOS_DIR / "ps2-0230a-20080220.bin",
     "/bomba6.iso": ARQUIVOS_DIR / "BombaPatch6.iso",
+    "/psp.iso": ROOT_DIR / "PSP que quero colocar" / "GAME" / "BOMBA PATCH CANAL DO LZ E FABIO LUCAS 2026 (VENDA PROIBIDA).iso",
 }
 
 mimetypes.add_type("application/wasm", ".wasm")
@@ -145,7 +146,7 @@ class IsolatedRangeHandler(SimpleHTTPRequestHandler):
         req_path = urlparse(getattr(self, "path", "") or "").path
         if req_path.startswith(("/states/", "/assets/", "/fonts/", "/pcsx2-wasm")) or req_path == "/bios.bin":
             self.send_header("Cache-Control", "public, max-age=86400")
-        elif req_path == "/bomba6.iso":
+        elif req_path in ("/bomba6.iso", "/psp.iso"):
             self.send_header("Cache-Control", "no-store")
         else:
             self.send_header("Cache-Control", "no-cache")
@@ -315,6 +316,55 @@ class IsolatedRangeHandler(SimpleHTTPRequestHandler):
             self.close_connection = True
         self.end_headers()  # also sends COOP/COEP/CORP, Accept-Ranges and Cache-Control
 
+    def _serve_local_iso(self, path: Path, head_only: bool = False):
+        if not path.is_file():
+            self.send_error(HTTPStatus.NOT_FOUND, "PSP ISO not found")
+            return
+        size = path.stat().st_size
+        rng = self.headers.get("Range")
+        start, end, status = 0, size - 1, HTTPStatus.OK
+        if rng:
+            match = re.fullmatch(r"bytes=(\d*)-(\d*)", rng.strip())
+            if not match or (not match.group(1) and not match.group(2)):
+                self.send_error(HTTPStatus.BAD_REQUEST, "Invalid byte range")
+                return
+            first, last = match.groups()
+            if first:
+                start = int(first)
+                end = min(int(last), size - 1) if last else size - 1
+            else:
+                count = int(last)
+                start, end = max(0, size - count), size - 1
+            if start >= size or end < start:
+                self.send_response(HTTPStatus.REQUESTED_RANGE_NOT_SATISFIABLE)
+                self.send_header("Content-Range", f"bytes */{size}")
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return
+            status = HTTPStatus.PARTIAL_CONTENT
+
+        length = end - start + 1
+        self.send_response(status)
+        self.send_header("Content-Type", "application/octet-stream")
+        self.send_header("Content-Length", str(length))
+        if status == HTTPStatus.PARTIAL_CONTENT:
+            self.send_header("Content-Range", f"bytes {start}-{end}/{size}")
+        self.end_headers()
+        if head_only:
+            return
+        try:
+            with path.open("rb") as source:
+                source.seek(start)
+                remaining = length
+                while remaining:
+                    chunk = source.read(min(1024 * 1024, remaining))
+                    if not chunk:
+                        break
+                    self.wfile.write(chunk)
+                    remaining -= len(chunk)
+        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
+            pass
+
     def _iso_meta(self, url: str):
         with ISO_META_LOCK:
             meta = ISO_META.get(url)
@@ -472,10 +522,14 @@ class IsolatedRangeHandler(SimpleHTTPRequestHandler):
 
     def do_HEAD(self):
         parsed = urlparse(self.path)
-        if parsed.path == "/bomba6.iso":
-            ext_iso = os.environ.get("PROCLASH_ISO_URL", "").strip()
+        if parsed.path in ("/bomba6.iso", "/psp.iso"):
+            env_name = "PROCLASH_PSP_ISO_URL" if parsed.path == "/psp.iso" else "PROCLASH_ISO_URL"
+            ext_iso = os.environ.get(env_name, "").strip()
             if ext_iso:
                 self._proxy_range(ext_iso, head_only=True)
+                return
+            if parsed.path == "/psp.iso":
+                self._serve_local_iso(VIRTUAL_FILES[parsed.path], head_only=True)
                 return
             super().do_HEAD()
             return
@@ -490,10 +544,14 @@ class IsolatedRangeHandler(SimpleHTTPRequestHandler):
 
     def do_GET(self):
         parsed = urlparse(self.path)
-        if parsed.path == "/bomba6.iso":
-            ext_iso = os.environ.get("PROCLASH_ISO_URL", "").strip()
+        if parsed.path in ("/bomba6.iso", "/psp.iso"):
+            env_name = "PROCLASH_PSP_ISO_URL" if parsed.path == "/psp.iso" else "PROCLASH_ISO_URL"
+            ext_iso = os.environ.get(env_name, "").strip()
             if ext_iso:
                 self._proxy_range(ext_iso)
+                return
+            if parsed.path == "/psp.iso":
+                self._serve_local_iso(VIRTUAL_FILES[parsed.path])
                 return
             super().do_GET()
             return
