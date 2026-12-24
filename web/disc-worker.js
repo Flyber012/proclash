@@ -343,6 +343,12 @@ function checkContentRange(header, offset) {
 		throw new DiscError(E_IO, 'The server sent a different byte range than the one asked for.');
 }
 
+// A remote disc can cost ~200 ms per HTTP round trip, while PCSX2 reads 2-32 KB at a time.
+// Fetching aligned blocks and keeping a small LRU turns thousands of tiny ranges into a few
+// large ones, so sequential reads (boot, stadium load) stay fast even across a high-latency link.
+const URL_BLOCK_SIZE = 1024 * 1024; // aligns with the server's 1 MiB ISO block cache
+const URL_CACHE_BLOCKS = 32; // at most 32 MB of disc blocks cached in this worker
+
 class UrlSource {
 	constructor(url, name, size, mode) {
 		this.kind = 'url';
@@ -350,6 +356,24 @@ class UrlSource {
 		this.name = name;
 		this.size = size;
 		this.mode = mode === 'sync' && FEATURES.syncXhr ? 'sync' : 'async';
+		this.blocks = new Map(); // block index -> Uint8Array, in LRU order
+		this.pending = new Map(); // block index -> { waiters: Set, controller: AbortController|null }
+	}
+
+	cacheGet(idx) {
+		const bytes = this.blocks.get(idx);
+		if (!bytes)
+			return null;
+		this.blocks.delete(idx);
+		this.blocks.set(idx, bytes);
+		return bytes;
+	}
+
+	cacheSet(idx, bytes) {
+		this.blocks.delete(idx);
+		this.blocks.set(idx, bytes);
+		while (this.blocks.size > URL_CACHE_BLOCKS)
+			this.blocks.delete(this.blocks.keys().next().value);
 	}
 
 	// Byte 0, with a timeout: the size, and whether the server honours ranges.
@@ -388,7 +412,7 @@ class UrlSource {
 	}
 
 	read(offset, length, request) {
-		return this.mode === 'sync' ? this.readSync(offset, length) : this.readAsync(offset, length, request);
+		return this.mode === 'sync' ? this.readSyncBlocks(offset, length) : this.readAsyncBlocks(offset, length, request);
 	}
 
 	// The server still answers, with the same disc.
@@ -406,13 +430,35 @@ class UrlSource {
 			throw new DiscError(E_IO, 'The disc on the server changed since it was opened.');
 	}
 
-	readSync(offset, length) {
+	readSyncBlocks(offset, length) {
+		const out = new Uint8Array(length);
+		let done = 0;
+		while (done < length) {
+			const pos = offset + done;
+			const idx = Math.floor(pos / URL_BLOCK_SIZE);
+			let block = this.cacheGet(idx);
+			if (!block) {
+				block = this.fetchRangeSync(idx * URL_BLOCK_SIZE,
+					Math.min((idx + 1) * URL_BLOCK_SIZE, this.size) - 1);
+				this.cacheSet(idx, block);
+			}
+			const at = pos - idx * URL_BLOCK_SIZE;
+			const take = Math.min(length - done, block.length - at);
+			if (take <= 0)
+				break;
+			out.set(block.subarray(at, at + take), done);
+			done += take;
+		}
+		return done === length ? out : out.subarray(0, done);
+	}
+
+	fetchRangeSync(start, end) {
 		for (let attempt = 0; ; attempt++) {
 			const xhr = new XMLHttpRequest();
 			xhr.open('GET', this.url, false);
 			xhr.responseType = 'arraybuffer';
 			xhr.timeout = SYNC_URL_TIMEOUT_MS;
-			xhr.setRequestHeader('Range', `bytes=${offset}-${offset + length - 1}`);
+			xhr.setRequestHeader('Range', `bytes=${start}-${end}`);
 			let failure;
 			try {
 				xhr.send();
@@ -425,8 +471,8 @@ class UrlSource {
 				if (xhr.status === 416)
 					return new Uint8Array(0);
 				if (xhr.status === 206) {
-					checkContentRange(xhr.getResponseHeader('Content-Range'), offset);
-					return new Uint8Array(xhr.response, 0, Math.min(xhr.response.byteLength, length));
+					checkContentRange(xhr.getResponseHeader('Content-Range'), start);
+					return new Uint8Array(xhr.response);
 				}
 				failure = httpError(xhr.status, this.url);
 				if (!isRetryableStatus(xhr.status))
@@ -437,16 +483,78 @@ class UrlSource {
 		}
 	}
 
-	async readAsync(offset, length, request) {
+	async readAsyncBlocks(offset, length, request) {
+		const first = Math.floor(offset / URL_BLOCK_SIZE);
+		const last = Math.floor((offset + length - 1) / URL_BLOCK_SIZE);
+		const blocks = await Promise.all(
+			Array.from({ length: last - first + 1 }, (_, i) => this.fetchBlock(first + i, request))
+		);
+		const out = new Uint8Array(length);
+		let done = 0;
+		for (let i = 0; i < blocks.length; i++) {
+			const at = offset + done - (first + i) * URL_BLOCK_SIZE;
+			const take = Math.min(length - done, blocks[i].length - at);
+			if (take > 0) {
+				out.set(blocks[i].subarray(at, at + take), done);
+				done += take;
+			}
+		}
+		return done === length ? out : out.subarray(0, done);
+	}
+
+	// One in-flight fetch per block, shared by every request needing it. A request cancelled
+	// while waiting only aborts the network fetch if no other request still needs that block.
+	async fetchBlock(idx, request) {
+		const cached = this.cacheGet(idx);
+		if (cached)
+			return cached;
+		let entry = this.pending.get(idx);
+		if (!entry) {
+			entry = { waiters: new Set(), controller: null };
+			entry.promise = this.fetchRangeAsync(
+				idx * URL_BLOCK_SIZE,
+				Math.min((idx + 1) * URL_BLOCK_SIZE, this.size) - 1,
+				entry
+			).then((bytes) => {
+				this.cacheSet(idx, bytes);
+				// PCSX2 reads ISO sectors mostly in order: warm the next block while it decodes this one.
+				const next = idx + 1;
+				if (next * URL_BLOCK_SIZE < this.size && !this.blocks.has(next) && !this.pending.has(next) && this.pending.size < 3)
+					this.fetchBlock(next, null).catch(() => {});
+				return bytes;
+			}).finally(() => {
+				this.pending.delete(idx);
+			});
+			this.pending.set(idx, entry);
+		}
+		if (!request)
+			return entry.promise;
+		entry.waiters.add(request);
+		const abort = () => {
+			entry.waiters.delete(request);
+			if (!entry.waiters.size)
+				entry.controller?.abort();
+		};
+		request.abort = abort;
+		try {
+			return await entry.promise;
+		} finally {
+			entry.waiters.delete(request);
+			if (request.abort === abort)
+				request.abort = null;
+		}
+	}
+
+	async fetchRangeAsync(start, end, entry) {
 		for (let attempt = 0; ; attempt++) {
 			const controller = new AbortController();
+			entry.controller = controller;
 			let timedOut = false;
 			const timer = setTimeout(() => { timedOut = true; controller.abort(); }, URL_TIMEOUT_MS);
-			request.abort = () => controller.abort();
 			let failure;
 			try {
 				const res = await fetch(this.url, {
-					headers: { Range: `bytes=${offset}-${offset + length - 1}` },
+					headers: { Range: `bytes=${start}-${end}` },
 					cache: 'no-store',
 					signal: controller.signal,
 				});
@@ -454,13 +562,12 @@ class UrlSource {
 					return new Uint8Array(0);
 				if (res.status === 206) {
 					try {
-						checkContentRange(res.headers.get('Content-Range'), offset);
+						checkContentRange(res.headers.get('Content-Range'), start);
 					} catch (err) {
 						res.body?.cancel().catch(() => {});
 						throw err;
 					}
-					const ab = await res.arrayBuffer();
-					return new Uint8Array(ab, 0, Math.min(ab.byteLength, length));
+					return new Uint8Array(await res.arrayBuffer());
 				}
 				res.body?.cancel().catch(() => {});
 				failure = httpError(res.status, this.url);
@@ -469,24 +576,32 @@ class UrlSource {
 			} catch (err) {
 				if (err instanceof DiscError)
 					throw err;
-				if (request.cancelled)
+				if (!entry.waiters.size)
 					throw new DiscError(E_CANCELLED, 'Cancelled.');
 				failure = timedOut
 					? new DiscError(E_TIMEOUT, 'The disc server did not answer in time.')
 					: new DiscError(E_NETWORK, `The connection to the disc server failed (${err.message || err}).`);
 			} finally {
 				clearTimeout(timer);
-				request.abort = null;
+				if (entry.controller === controller)
+					entry.controller = null;
 			}
+			if (!entry.waiters.size)
+				throw new DiscError(E_CANCELLED, 'Cancelled.');
 			if (attempt >= URL_RETRY_DELAYS_MS.length)
 				throw failure;
 			await delay(URL_RETRY_DELAYS_MS[attempt]);
-			if (request.cancelled)
-				throw new DiscError(E_CANCELLED, 'Cancelled.');
 		}
 	}
 
-	close() {}
+	close() {
+		this.blocks.clear();
+		for (const entry of this.pending.values()) {
+			entry.waiters.clear();
+			entry.controller?.abort();
+		}
+		this.pending.clear();
+	}
 }
 
 async function openSource(msg) {
