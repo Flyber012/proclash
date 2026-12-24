@@ -2559,7 +2559,9 @@ self.onmessage = async (e) => {
       await sleep(700);
     }
 
-    const deadline = performance.now() + 140000;
+    // Celular precisa de mais tempo para carregar a ISO remota + emulador WASM
+    const isMobile = detectMobileOrTouch();
+    const deadline = performance.now() + (isMobile ? 300000 : 140000);
     let bootTriggered = false;
     while (performance.now() < deadline) {
       if (!stillActive()) return null;
