@@ -34,6 +34,7 @@ VIRTUAL_FILES = {
     "/bios.bin": ARQUIVOS_DIR / "ps2-0230a-20080220.bin",
     "/bomba6.iso": ARQUIVOS_DIR / "BombaPatch6.iso",
     "/psp.iso": ROOT_DIR / "PSP que quero colocar" / "GAME" / "BOMBA PATCH CANAL DO LZ E FABIO LUCAS 2026 (VENDA PROIBIDA).iso",
+    "/psp-data.zip": ROOT_DIR / "PSP que quero colocar" / "browser-assets.zip",
 }
 
 mimetypes.add_type("application/wasm", ".wasm")
@@ -145,6 +146,8 @@ class IsolatedRangeHandler(SimpleHTTPRequestHandler):
         self.send_header("Accept-Ranges", "bytes")
         req_path = urlparse(getattr(self, "path", "") or "").path
         if req_path.startswith(("/states/", "/assets/", "/fonts/", "/pcsx2-wasm")) or req_path == "/bios.bin":
+            self.send_header("Cache-Control", "public, max-age=86400")
+        elif req_path == "/psp-data.zip":
             self.send_header("Cache-Control", "public, max-age=86400")
         elif req_path in ("/bomba6.iso", "/psp.iso"):
             self.send_header("Cache-Control", "no-store")
@@ -423,7 +426,7 @@ class IsolatedRangeHandler(SimpleHTTPRequestHandler):
                 pass
 
     # Streams byte ranges from external object storage (e.g. Cloudflare R2) while keeping the
-    # browser on the same origin: the emulator requires /bomba6.iso to answer 206 + Content-Range.
+    # browser on the same origin: the emulator requires ISO URLs to answer 206 + Content-Range.
     # Small ranges are served from an aligned 8 MiB block cache, avoiding a round trip to R2
     # for every disc sector the emulator reads.
     def _proxy_range(self, upstream_url: str, head_only: bool = False):
@@ -522,13 +525,17 @@ class IsolatedRangeHandler(SimpleHTTPRequestHandler):
 
     def do_HEAD(self):
         parsed = urlparse(self.path)
-        if parsed.path in ("/bomba6.iso", "/psp.iso"):
-            env_name = "PROCLASH_PSP_ISO_URL" if parsed.path == "/psp.iso" else "PROCLASH_ISO_URL"
+        if parsed.path in ("/bomba6.iso", "/psp.iso", "/psp-data.zip"):
+            env_name = {
+                "/bomba6.iso": "PROCLASH_ISO_URL",
+                "/psp.iso": "PROCLASH_PSP_ISO_URL",
+                "/psp-data.zip": "PROCLASH_PSP_DATA_URL",
+            }[parsed.path]
             ext_iso = os.environ.get(env_name, "").strip()
             if ext_iso:
                 self._proxy_range(ext_iso, head_only=True)
                 return
-            if parsed.path == "/psp.iso":
+            if parsed.path in ("/psp.iso", "/psp-data.zip"):
                 self._serve_local_iso(VIRTUAL_FILES[parsed.path], head_only=True)
                 return
             super().do_HEAD()
@@ -544,13 +551,17 @@ class IsolatedRangeHandler(SimpleHTTPRequestHandler):
 
     def do_GET(self):
         parsed = urlparse(self.path)
-        if parsed.path in ("/bomba6.iso", "/psp.iso"):
-            env_name = "PROCLASH_PSP_ISO_URL" if parsed.path == "/psp.iso" else "PROCLASH_ISO_URL"
+        if parsed.path in ("/bomba6.iso", "/psp.iso", "/psp-data.zip"):
+            env_name = {
+                "/bomba6.iso": "PROCLASH_ISO_URL",
+                "/psp.iso": "PROCLASH_PSP_ISO_URL",
+                "/psp-data.zip": "PROCLASH_PSP_DATA_URL",
+            }[parsed.path]
             ext_iso = os.environ.get(env_name, "").strip()
             if ext_iso:
                 self._proxy_range(ext_iso)
                 return
-            if parsed.path == "/psp.iso":
+            if parsed.path in ("/psp.iso", "/psp-data.zip"):
                 self._serve_local_iso(VIRTUAL_FILES[parsed.path])
                 return
             super().do_GET()
@@ -694,7 +705,7 @@ def main():
     args = parser.parse_args()
 
     server = QuietThreadingHTTPServer((args.host, args.port), IsolatedRangeHandler)
-    print(f"Serving {WEB_DIR} (+ Arquivos BIOS/ISO) at http://{args.host}:{args.port}/", flush=True)
+    print(f"Serving {WEB_DIR} (+ PSP/PS2 R2 endpoints) at http://{args.host}:{args.port}/", flush=True)
     server.serve_forever()
 
 

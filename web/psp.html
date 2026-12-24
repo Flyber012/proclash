@@ -29,6 +29,13 @@
     EJS_language = 'pt-BR';
     EJS_threads = true;
     EJS_cacheConfig = { enabled: true, cacheMaxSizeMB: 1024, cacheMaxAgeMins: 7200 };
+    EJS_externalFiles = {
+      '/home/web_user/retroarch/userdata/saves/': '/psp-data.zip'
+    };
+    EJS_defaultOptions = {
+      'ppsspp_texture_replacement': 'enabled',
+      'ppsspp_internal_resolution': '480x272'
+    };
     EJS_startOnLoaded = true;
     EJS_browserMode = 'mobile';
     EJS_color = '#1687ff';

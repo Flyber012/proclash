@@ -680,48 +680,12 @@
   // Triggered only when the player clicks Play for the first time: downloads the core files
   // (~43 MB) and the ISO (1.5 GB) into the browser in one screen, then reloads to activate
   // the local ISO. Once both flags are set this never runs again.
-  let firstUpdateRunning = false;
   function markIsoCacheUnavailable() {
     state.isoCacheSkipped = true;
     try { localStorage.setItem('proclash_iso_cache_skipped', '1'); } catch {}
   }
-  async function runFirstTimeUpdate() {
-    if (firstUpdateRunning) return;
-    firstUpdateRunning = true;
-    els.firstUpdateModal.hidden = false;
-    els.firstUpdateActions.hidden = true;
-    els.firstUpdateTitle.textContent = 'Atualizando jogo...';
-    els.firstUpdateDesc.textContent = 'Baixando os arquivos do jogo (dados + ISO de 1,5 GB) e salvando no navegador. Isso acontece só na primeira vez; depois o jogo roda direto do navegador, sem esperar a internet.';
-    setCacheProgress(0, 'Preparando...');
-    try {
-      if (!state.localCached) await downloadAssetsToLocal();
-      let skipped = state.isoCacheSkipped;
-      if (!state.isoCached && !skipped) {
-        const result = await downloadIsoToOpfs();
-        skipped = result === 'skipped';
-      }
-      els.firstUpdateTitle.textContent = 'Tudo pronto!';
-      els.firstUpdateDesc.textContent = skipped && !state.isoCached
-        ? 'Este navegador não permite salvar a ISO (1,5 GB) no aparelho. O jogo vai rodar direto pela internet — sem baixar nada para o computador.'
-        : 'Atualização concluída. Abrindo o jogo...';
-      setCacheProgress(100, 'Jogo atualizado!');
-      setTimeout(() => {
-        if (!state.isoCached) {
-          els.firstUpdateModal.hidden = true;
-          openBetModal();
-        } else {
-          location.reload();
-        }
-      }, 1500);
-    } catch (err) {
-      els.firstUpdateTitle.textContent = 'Não foi possível atualizar';
-      els.firstUpdateDesc.textContent = (err && err.message)
-        ? `${err.message} Verifique sua conexão e tente novamente; o progresso já baixado é aproveitado.`
-        : 'Verifique sua conexão e tente novamente; o progresso já baixado é aproveitado.';
-      els.firstUpdateActions.hidden = false;
-    } finally {
-      firstUpdateRunning = false;
-    }
+  function runFirstTimeUpdate() {
+    openPspGame();
   }
 
   async function checkOpfsIsoStatus() {
@@ -1482,7 +1446,9 @@ self.onmessage = async (e) => {
     renderMyTeamsGrid();
     renderTeamGrid();
     switchLobbyView('play');
-    checkLocalCacheStatus();
+    if (els.emuDot) els.emuDot.classList.add('ready');
+    if (els.emuPill) els.emuPill.classList.add('ready');
+    if (els.emuStatusText) els.emuStatusText.textContent = 'Jogo PSP pronto';
   }
 
   // ---------------- PRE-MATCH WIZARD: BET -> FULL-SCREEN ANIMATED DRAW ----------------
@@ -1504,34 +1470,8 @@ self.onmessage = async (e) => {
     }
   }
 
-  function openBetModal(rematchRival = null, forcedMode = null) {
-    if (!state.playerTeam || !state.user) return;
-    // First time the player clicks Play: install the game files + ISO in the browser once.
-    if (!state.localCached || (!state.isoCached && !state.isoCacheSkipped)) {
-      runFirstTimeUpdate();
-      return;
-    }
-    if (forcedMode === 'normal' || forcedMode === 'pk') {
-      state.mode = forcedMode;
-    }
-    for (const p of document.querySelectorAll('.mode-pill')) {
-      p.classList.toggle('active', p.dataset.mode === state.mode);
-    }
-    state.rematchLockedRival = rematchRival;
-    setCrestImg(els.betPlayerCrest, null, state.playerTeam);
-    els.betPlayerName.textContent = `${state.playerTeam.name} (OVR ${teamStatsOf(state.playerTeam).ovr})`;
-
-    if (rematchRival) {
-      els.betRematchTag.hidden = false;
-      els.betRematchRival.textContent = rematchRival.name;
-      els.goSlotBtn.textContent = 'Jogar Revanche Agora';
-    } else {
-      els.betRematchTag.hidden = true;
-      els.goSlotBtn.textContent = 'Sortear Adversário';
-    }
-
-    syncBetUi();
-    els.betModal.hidden = false;
+  function openPspGame() {
+    window.location.assign('/psp.html');
   }
 
   function updateRerollUi() {
@@ -1987,7 +1927,7 @@ self.onmessage = async (e) => {
     if (openPlayAgain) {
       els.resultBanner.hidden = true;
       els.revengeModal.hidden = true;
-      openBetModal(null, state.mode === 'pk' ? 'pk' : 'normal');
+      openPspGame();
       return;
     }
 
@@ -2959,8 +2899,8 @@ self.onmessage = async (e) => {
     for (const btn of document.querySelectorAll('.pes19-nav .pill-tab[data-view]')) {
       btn.addEventListener('click', () => switchLobbyView(btn.dataset.view));
     }
-    wireCard3D(els.cardPlayNormal, () => openBetModal(null, 'normal'));
-    wireCard3D(els.cardPlayPk, () => openBetModal(null, 'pk'));
+    wireCard3D(els.cardPlayNormal, openPspGame);
+    wireCard3D(els.cardPlayPk, openPspGame);
     wireCard3D(els.cardMyTeams, () => switchLobbyView('my-teams'));
     wireCard3D(els.cardMarket, () => switchLobbyView('market'));
 
@@ -2983,7 +2923,7 @@ self.onmessage = async (e) => {
 
     els.firstUpdateRetryBtn.addEventListener('click', runFirstTimeUpdate);
 
-    els.heroPlayBtn.addEventListener('click', () => openBetModal(null));
+    els.heroPlayBtn.addEventListener('click', openPspGame);
 
     // Step 1: Bet Modal
     els.closeBetBtn.addEventListener('click', () => { els.betModal.hidden = true; });
@@ -3345,14 +3285,6 @@ self.onmessage = async (e) => {
   }
 
   async function init() {
-    // Clean up any partial/broken OPFS ISO so it can never trigger disc unreadable errors
-    try {
-      if (localStorage.getItem('proclash_opfs_iso_ready') !== '1' && navigator.storage?.getDirectory) {
-        const root = await navigator.storage.getDirectory();
-        await root.removeEntry('proclash-bomba6.iso').catch(() => {});
-      }
-    } catch {}
-
     const [teamsRes, rostersRes] = await Promise.all([
       fetch('/teams.json?v=proclash13', { cache: 'no-store' }),
       fetch('/rosters.json?v=proclash13', { cache: 'no-store' }),
@@ -3364,8 +3296,6 @@ self.onmessage = async (e) => {
     wireAuthUi();
     wireWizardAndModalsUi();
     wireTouchGamepad();
-    pollWarmupStatus();
-    ensureStateBytes('normal').catch(() => {});
 
     els.teamSearch.addEventListener('input', (e) => {
       state.search = e.target.value;

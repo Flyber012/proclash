@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="light">
   <title>ProClash</title>
   <link rel="icon" href="/assets/favicon.png" type="image/png">
-  <link rel="stylesheet" href="/launcher.css?v=proclash33">
+  <link rel="stylesheet" href="/launcher.css?v=proclash34">
   <link rel="manifest" href="/manifest.json">
   <link rel="apple-touch-icon" href="/icons/app-192.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -138,7 +138,7 @@
       </div>
 
       <div class="topbar-right">
-        <div class="mini-capsule status-pill" id="emu-pill" title="Status do motor PS2">
+        <div class="mini-capsule status-pill" id="emu-pill" title="Status do jogo PSP">
           <span class="dot" id="emu-dot"></span>
           <span id="emu-status-text">Verificando...</span>
         </div>
@@ -168,10 +168,9 @@
           <span class="halo-ring"></span>
           <img src="/assets/proclash-icon.png" alt="ProClash" class="proclash-spin-icon lg">
         </div>
-        <h2 id="first-update-title">Atualizando jogo...</h2>
+        <h2 id="first-update-title">Preparando jogo PSP...</h2>
         <p id="first-update-desc" style="margin:8px 0 16px; font-size:13px; color:var(--muted);">
-          Baixando os arquivos do jogo (dados + ISO de 1,5 GB) e salvando no navegador.
-          Isso acontece só na primeira vez; depois o jogo roda direto do navegador, sem esperar a internet.
+          Carregando o PPSSPP e os dados do Bomba Patch PSP.
         </p>
         <div id="cache-progress-wrap" class="cache-progress-wrap">
           <div class="cache-progress-bar">
@@ -217,9 +216,9 @@
               <img id="card-club-crest" src="" alt="" class="emblem-crest">
             </div>
             <div class="card-3d-body">
-              <h2>PARTIDA RÁPIDA</h2>
-              <p>Escolha seu clube, defina sua aposta e enfrente um adversário sorteado valendo 2x o prêmio.</p>
-              <span class="card-cta-tag">Jogar Agora</span>
+              <h2>JOGO PSP</h2>
+              <p>Abra o jogo PSP para escolher os times, configurar a partida e jogar dentro do próprio jogo.</p>
+              <span class="card-cta-tag">Abrir o jogo</span>
             </div>
           </article>
 
@@ -232,9 +231,9 @@
               <svg class="emblem-svg"><use href="#ic-target"/></svg>
             </div>
             <div class="card-3d-body">
-              <h2>SÓ PÊNALTIS</h2>
-              <p>Disputa direta na marca da cal. Acerte as cobranças e leve o dobro da sua aposta.</p>
-              <span class="card-cta-tag">Bater Pênaltis</span>
+              <h2>CONFIGURAR PARTIDA</h2>
+              <p>Use os modos e as opções disponíveis no próprio Bomba Patch PSP.</p>
+              <span class="card-cta-tag">Abrir configurações</span>
             </div>
           </article>
 
@@ -334,8 +333,8 @@
                 <span class="play-btn-content">
                   <img src="/assets/proclash-icon.png" alt="" class="play-btn-icon">
                   <span class="play-btn-texts">
-                    <strong class="play-btn-title">JOGAR PARTIDA</strong>
-                    <small class="play-btn-sub">Escolher Aposta • Sorteio de Rival</small>
+                    <strong class="play-btn-title">ABRIR JOGO PSP</strong>
+                    <small class="play-btn-sub">Times, modo e início pelo jogo</small>
                   </span>
                   <svg class="play-arrow-ic"><use href="#ic-play"/></svg>
                 </span>
@@ -891,10 +890,9 @@
         </div>
       </div>
 
-      <iframe id="emu-frame" title="ProClash Engine" src="/emu.html?embedded=1&startmuted=1&bios=/bios.bin&disc=/bomba6.iso&state=/states/uniform.p2s&v=proclash12" allow="autoplay; fullscreen; gamepad"></iframe>
     </div>
   </section>
 
-  <script src="/launcher.js?v=proclash33"></script>
+  <script src="/launcher.js?v=proclash34"></script>
 </body>
 </html>

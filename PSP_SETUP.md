@@ -1,23 +1,20 @@
 # Configurar a ISO de PSP no Render
 
-O emulador PSP lê a ISO pelo endereço `/psp.iso`. No Render, esse endereço encaminha os pedidos para o objeto R2 definido em `PROCLASH_PSP_ISO_URL`; a ISO não precisa entrar no GitHub nem na imagem Docker.
+Os botões de partida do ProClash abrem o Bomba Patch PSP. A escolha dos times, o modo e o início acontecem dentro do jogo. O PPSSPP recebe a ISO em `/psp.iso` e o save/texturas em `/psp-data.zip`.
 
 ## Enviar a ISO para o R2
 
-1. No Cloudflare, abra **R2 Object Storage** e entre no bucket usado pelo ProClash.
-2. Envie a ISO de PSP com um nome simples, por exemplo `bomba-psp.iso`.
-3. Copie a URL pública completa desse objeto. Para produção, use um domínio personalizado do bucket; a URL `r2.dev` serve para desenvolvimento e pode ter limites de uso.
+Os objetos já publicados no bucket `proclash-iso` são `bomba-psp.iso` e `bomba-psp-data.zip`. O segundo contém o save `FL0400001000` e as texturas do jogo `LUCAS004`, identificador encontrado no `PARAM.SFO` da ISO.
 
 ## Apontar o Render para o objeto
 
-1. Abra o serviço ProClash no Render e selecione **Environment**.
-2. Adicione a variável `PROCLASH_PSP_ISO_URL` com a URL pública completa do objeto R2.
-3. Selecione **Save, rebuild, and deploy** (ou **Save and deploy** se o código já estiver publicado).
-4. Depois do deploy, abra `https://SEU-SERVICO.onrender.com/psp.iso`. A resposta deve iniciar o download ou mostrar dados da ISO, não uma página 404.
-5. Abra o ProClash e use **Jogar a versão PSP no navegador**. O EmulatorJS baixa o core PSP na primeira abertura.
+1. O Dockerfile já define `PROCLASH_PSP_ISO_URL` e `PROCLASH_PSP_DATA_URL` para os objetos publicados. Um deploy do GitHub aplica esses padrões automaticamente, salvo se o serviço já tiver valores explícitos no painel.
+2. Se houver valores antigos ou vazios no Render, abra **Environment** e atualize os dois valores para os endereços `https://pub-6856496d7d524a94ab080cc1f490f83b.r2.dev/bomba-psp.iso` e `https://pub-6856496d7d524a94ab080cc1f490f83b.r2.dev/bomba-psp-data.zip`.
+3. Selecione **Save, rebuild, and deploy**. Depois, `https://SEU-SERVICO.onrender.com/psp.iso` deve responder com a ISO e aceitar pedidos de faixa.
+4. Abra o ProClash e selecione **JOGO PSP** ou **CONFIGURAR PARTIDA**. O EmulatorJS busca o core na primeira abertura.
 
-Mantenha `PROCLASH_ISO_URL` como está enquanto quiser preservar a URL da ISO antiga de PS2. O jogo PSP usa a nova variável `PROCLASH_PSP_ISO_URL`.
+O bucket está usando o domínio público `r2.dev`, que a Cloudflare limita para desenvolvimento. Para tráfego de produção, troque os valores por um domínio personalizado do bucket.
 
 ## Limite atual da migração
 
-O PPSSPP via EmulatorJS inicia a ISO e fornece controles para celular. A integração de placar, cronômetro e liquidação de apostas do ProClash ainda lê memória específica do jogo de PS2 e não acompanha uma partida PSP. Use a tela PSP para jogar; resultados e apostas não serão atualizados por essa partida.
+O PPSSPP via EmulatorJS inicia o jogo e fornece controles para celular. A configuração da partida é feita dentro do jogo PSP. Placar e liquidação de apostas do ProClash não são atualizados automaticamente: essa integração dependia de ler memória específica do PS2.
