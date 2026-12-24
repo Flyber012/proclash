@@ -343,11 +343,11 @@ function checkContentRange(header, offset) {
 		throw new DiscError(E_IO, 'The server sent a different byte range than the one asked for.');
 }
 
-// A remote disc can cost ~200 ms per HTTP round trip, while PCSX2 reads 2-32 KB at a time.
-// Fetching aligned blocks and keeping a small LRU turns thousands of tiny ranges into a few
-// large ones, so sequential reads (boot, stadium load) stay fast even across a high-latency link.
-const URL_BLOCK_SIZE = 1024 * 1024; // aligns with the server's 1 MiB ISO block cache
-const URL_CACHE_BLOCKS = 32; // at most 32 MB of disc blocks cached in this worker
+// A remote disc can cost ~200-1200 ms per HTTP round trip, while PCSX2 reads 2-32 KB at a time.
+// Fetching large aligned blocks and keeping an LRU turns thousands of tiny ranges into a few
+// big ones, so sequential reads (boot, stadium load) stay fast even across a high-latency link.
+const URL_BLOCK_SIZE = 8 * 1024 * 1024; // aligns with the server's 8 MiB ISO block cache
+const URL_CACHE_BLOCKS = 12; // at most 96 MB of disc blocks cached in this worker
 
 class UrlSource {
 	constructor(url, name, size, mode) {
@@ -517,10 +517,14 @@ class UrlSource {
 				entry
 			).then((bytes) => {
 				this.cacheSet(idx, bytes);
-				// PCSX2 reads ISO sectors mostly in order: warm the next block while it decodes this one.
-				const next = idx + 1;
-				if (next * URL_BLOCK_SIZE < this.size && !this.blocks.has(next) && !this.pending.has(next) && this.pending.size < 3)
+				// PCSX2 reads ISO sectors mostly in order: keep two blocks ahead in flight while it
+				// decodes this one, so the next misses are already arriving before they are needed.
+				for (let n = 1; n <= 2; n++) {
+					const next = idx + n;
+					if (next * URL_BLOCK_SIZE >= this.size) break;
+					if (this.blocks.has(next) || this.pending.has(next) || this.pending.size >= 4) continue;
 					this.fetchBlock(next, null).catch(() => {});
+				}
 				return bytes;
 			}).finally(() => {
 				this.pending.delete(idx);

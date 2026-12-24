@@ -366,6 +366,7 @@
     isoCached: false,
     downloadingIso: false,
     isoDownloadAbort: null,
+    autoIsoStarted: false,
     prestageToken: 0,
     prestage: null,
     touchEnabled: false,
@@ -673,20 +674,39 @@
     await checkOpfsIsoStatus();
     const dismissed = localStorage.getItem('proclash_cache_dismissed') === '1';
     if (els.localCacheBanner) {
-      els.localCacheBanner.hidden = (state.localCached && state.isoCached) || dismissed;
-      els.cacheBannerDesc.textContent = state.localCached
-        ? 'Salve a ISO do jogo (1,5 GB) no navegador para rodar 100% local, sem depender da rede.'
-        : 'Salva motor PS2, BIOS e estados de partida (~43 MB) direto no navegador.';
+      els.localCacheBanner.hidden = (state.localCached && state.isoCached) || (dismissed && !state.downloadingIso);
+      els.cacheBannerDesc.textContent = state.downloadingIso
+        ? 'Salvando a ISO (1,5 GB) no navegador em segundo plano. Você já pode jogar enquanto ela baixa.'
+        : state.isoCached
+          ? 'ISO e dados locais salvos. O jogo roda direto do navegador.'
+          : state.localCached
+            ? 'Salve a ISO do jogo (1,5 GB) no navegador para rodar 100% local, sem depender da rede.'
+            : 'Salva motor PS2, BIOS e estados de partida (~43 MB) direto no navegador.';
     }
     if (els.downloadCacheBtn && !state.downloadingCache) {
       els.downloadCacheBtn.disabled = state.localCached;
       els.downloadCacheBtn.textContent = state.localCached ? 'Dados salvos' : 'Baixar Dados';
     }
-    if (els.downloadIsoBtn && !state.downloadingIso) {
-      els.downloadIsoBtn.disabled = state.isoCached || !navigator.storage?.getDirectory;
-      els.downloadIsoBtn.textContent = state.isoCached ? 'ISO salva' : 'Baixar ISO (1,5 GB)';
+    if (els.downloadIsoBtn) {
+      els.downloadIsoBtn.disabled = state.downloadingIso || state.isoCached || !navigator.storage?.getDirectory;
+      els.downloadIsoBtn.textContent = state.downloadingIso
+        ? 'Baixando ISO...'
+        : state.isoCached ? 'ISO salva' : 'Baixar ISO (1,5 GB)';
     }
     return state.localCached;
+  }
+
+  // The ISO caches itself in the browser (OPFS) on the first visit, in the background, so the
+  // player never downloads a 1.5 GB file to the computer. It waits until the emulator has
+  // finished booting so it doesn't compete with the first disc reads, and pauses during matches.
+  function maybeStartAutoIsoDownload() {
+    if (state.isoCached || state.downloadingIso || state.autoIsoStarted || !navigator.storage?.getDirectory)
+      return;
+    const bridge = getBridge();
+    if (!bridge || bridge.status().vmState !== 'running' || bridge.findEeBase() < 0)
+      return;
+    state.autoIsoStarted = true;
+    setTimeout(() => { if (!state.isoCached && !state.downloadingIso) downloadIsoToOpfs(true); }, 1500);
   }
 
   async function checkOpfsIsoStatus() {
@@ -786,14 +806,20 @@
 
   // Stores the full 1.5 GB ISO in Origin Private File System so the PS2 emulator reads it
   // locally (~1-2 ms/sector) instead of paying an HTTP round trip per disc read.
-  async function downloadIsoToOpfs() {
+  async function downloadIsoToOpfs(auto = false) {
     if (state.downloadingIso || !navigator.storage?.getDirectory) return;
     state.downloadingIso = true;
     const ac = new AbortController();
     state.isoDownloadAbort = ac;
-    if (els.downloadIsoBtn) els.downloadIsoBtn.disabled = true;
+    if (els.downloadIsoBtn) {
+      els.downloadIsoBtn.disabled = true;
+      els.downloadIsoBtn.textContent = 'Baixando ISO...';
+    }
     if (els.downloadCacheBtn) els.downloadCacheBtn.disabled = true;
     els.localCacheBanner.hidden = false;
+    els.cacheBannerDesc.textContent = auto
+      ? 'Salvando a ISO (1,5 GB) no navegador em segundo plano. Você já pode jogar enquanto ela baixa.'
+      : 'Salvando a ISO (1,5 GB) no navegador...';
     setCacheProgress(0, 'Verificando a ISO...');
 
     let handle = null;
@@ -861,7 +887,13 @@
       };
 
       while (nextWrite < OPFS_ISO_SIZE && !ac.signal.aborted) {
-        while (active < OPFS_ISO_PARALLEL && nextFetch < OPFS_ISO_SIZE) {
+        // Pause the background download while a match is running so it doesn't compete with
+        // the emulator's disc reads; it resumes from the exact offset right after the match.
+        if (state.playing) {
+          await sleep(600);
+          continue;
+        }
+        while (active < OPFS_ISO_PARALLEL && nextFetch < OPFS_ISO_SIZE && !state.playing) {
           const start = nextFetch;
           nextFetch += Math.min(OPFS_ISO_CHUNK, OPFS_ISO_SIZE - start);
           launch(start);
@@ -896,7 +928,9 @@
       if (writable) await writable.abort().catch(() => {}); // keeps the partial file for resuming
       state.isoCached = false;
       try { localStorage.removeItem(OPFS_ISO_READY_KEY); } catch {}
-      els.cacheProgressLabel.textContent = `Erro ao baixar ISO: ${err.message}`;
+      els.cacheProgressLabel.textContent = auto
+        ? `ISO: ${err.message} (tentará de novo na próxima visita)`
+        : `Erro ao baixar ISO: ${err.message}`;
     } finally {
       state.downloadingIso = false;
       state.isoDownloadAbort = null;
@@ -949,6 +983,7 @@
         els.emuStatusText.textContent = state.isoCached
           ? 'Pronto para jogar (ISO Local)'
           : state.localCached ? 'Pronto para jogar (Dados Locais)' : 'Motor PS2 pronto';
+        maybeStartAutoIsoDownload();
         setTimeout(tick, 1500);
         return;
       }

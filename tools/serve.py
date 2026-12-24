@@ -47,11 +47,13 @@ mimetypes.add_type("application/octet-stream", ".p2s")
 mimetypes.add_type("application/octet-stream", ".data")
 
 # The emulator reads the ISO in many small byte ranges, often repeating the same sectors.
-# Cache aligned 1 MiB blocks in RAM and reuse one HTTPS connection per handler thread so
+# Cache aligned 8 MiB blocks in RAM and reuse one HTTPS connection per handler thread so
 # byte-range reads don't pay a fresh TLS handshake (or a round trip to R2) every time.
-ISO_BLOCK_SIZE = 1024 * 1024
-ISO_CACHE_MAX_BYTES = 96 * 1024 * 1024
-ISO_DIRECT_LIMIT = 4 * 1024 * 1024
+# Ranges larger than one block (e.g. the browser's 16 MiB OPFS download chunks) stream
+# straight from R2 so they don't evict the hot blocks used by the emulator.
+ISO_BLOCK_SIZE = 8 * 1024 * 1024
+ISO_CACHE_MAX_BYTES = 128 * 1024 * 1024
+ISO_DIRECT_LIMIT = 8 * 1024 * 1024
 ISO_META_LOCK = threading.Lock()
 ISO_BLOCK_CACHE: "OrderedDict[tuple[str, int], bytes]" = OrderedDict()
 ISO_CACHED_BYTES = 0
@@ -372,8 +374,8 @@ class IsolatedRangeHandler(SimpleHTTPRequestHandler):
 
     # Streams byte ranges from external object storage (e.g. Cloudflare R2) while keeping the
     # browser on the same origin: the emulator requires /bomba6.iso to answer 206 + Content-Range.
-    # Small ranges are served from an aligned 1 MiB block cache with read-ahead, avoiding a
-    # round trip to R2 for every disc sector the emulator reads.
+    # Small ranges are served from an aligned 8 MiB block cache, avoiding a round trip to R2
+    # for every disc sector the emulator reads.
     def _proxy_range(self, upstream_url: str, head_only: bool = False):
         rng = self.headers.get("Range")
         if head_only or not rng:
