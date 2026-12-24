@@ -911,7 +911,14 @@ self.onmessage = async (e) => {
     for (let attempt = 0; attempt < 8; attempt++) {
       try {
         if (mode === 'writable') {
-          const s = await handle.createWritable({ keepExistingData: !tooBig && existing > 0 });
+          let s;
+          try {
+            s = await handle.createWritable({ keepExistingData: !tooBig && existing > 0 });
+          } catch (e) {
+            // iOS / Safari e outros móveis não suportam createWritable no main thread.
+            // Pula direto para stream via HTTP (sem salvar ISO localmente).
+            return null;
+          }
           if (tooBig) { await s.truncate(0); existing = 0; }
           return { write: (bytes) => s.write(bytes), close: () => s.close(), abort: () => s.abort() };
         }
@@ -2357,15 +2364,9 @@ self.onmessage = async (e) => {
 
     if (outcome === 'loss') {
       els.resultBanner.hidden = true;
-      els.revengeBetLost.textContent = formatBRL(betCents);
-      setCrestImg(els.revengeHomeCrest, null, state.playerTeam);
-      els.revengeHomeName.textContent = state.playerTeam.name;
-      setCrestImg(els.revengeAwayCrest, null, state.cpuTeam);
-      els.revengeAwayName.textContent = state.cpuTeam.name;
-      els.revengeScoreText.textContent = `${homeGoals} × ${awayGoals}`;
-      els.revengeExtraText.textContent = extraNote || (state.mode === 'pk' ? 'Pênaltis' : 'Tempo Normal');
-      els.revengeRivalInline.textContent = state.cpuTeam.name;
-      els.revengeModal.hidden = false;
+      els.revengeModal.hidden = true;
+      // Sem revanche contra o mesmo time: volta direto para o lobby com aposta normal
+      openBetModal(null, state.mode === 'pk' ? 'pk' : 'normal');
       return;
     }
 
@@ -2773,6 +2774,13 @@ self.onmessage = async (e) => {
     els.startScreen.hidden = true;
     els.matchScreen.classList.remove('is-idle');
     els.matchScreen.classList.add('is-loading');
+
+    // Força tela no celular de lado (landscape) ao iniciar a partida
+    try {
+      if (screen.orientation && typeof screen.orientation.lock === 'function') {
+        await screen.orientation.lock('landscape');
+      }
+    } catch {}
     els.matchLoading.hidden = false;
     els.matchProgressWrap.hidden = false;
     els.loadingErrorActions.hidden = true;
@@ -3157,13 +3165,9 @@ self.onmessage = async (e) => {
       }
     });
 
-    // Revenge Modal
+    // Revenue Modal desativado (sem revanche contra o mesmo time)
     els.revengeHomeBtn.addEventListener('click', () => { els.revengeModal.hidden = true; });
-    els.revengeAcceptBtn.addEventListener('click', () => {
-      const rival = state.cpuTeam;
-      els.revengeModal.hidden = true;
-      openBetModal(rival);
-    });
+    els.revengeAcceptBtn.addEventListener('click', () => { els.revengeModal.hidden = true; });
 
     // Early Exit Pause Modal
     els.abortBtn.addEventListener('click', pauseMatchForConfirm);
