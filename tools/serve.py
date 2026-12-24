@@ -473,11 +473,17 @@ class IsolatedRangeHandler(SimpleHTTPRequestHandler):
     def do_HEAD(self):
         parsed = urlparse(self.path)
         if parsed.path == "/bomba6.iso":
-            # Serve local file directly; external URL handling removed
+            ext_iso = os.environ.get("PROCLASH_ISO_URL", "").strip()
+            if ext_iso:
+                self._proxy_range(ext_iso, head_only=True)
+                return
             super().do_HEAD()
             return
         if parsed.path == "/bios.bin":
-            # Serve local file directly; external URL handling removed
+            ext_bios = os.environ.get("PROCLASH_BIOS_URL", "").strip()
+            if ext_bios:
+                self._proxy_range(ext_bios, head_only=True)
+                return
             super().do_HEAD()
             return
         super().do_HEAD()
@@ -485,11 +491,17 @@ class IsolatedRangeHandler(SimpleHTTPRequestHandler):
     def do_GET(self):
         parsed = urlparse(self.path)
         if parsed.path == "/bomba6.iso":
-            # Serve local file directly; external URL handling removed
+            ext_iso = os.environ.get("PROCLASH_ISO_URL", "").strip()
+            if ext_iso:
+                self._proxy_range(ext_iso)
+                return
             super().do_GET()
             return
         if parsed.path == "/bios.bin":
-            # Serve local file directly; external URL handling removed
+            ext_bios = os.environ.get("PROCLASH_BIOS_URL", "").strip()
+            if ext_bios:
+                self._proxy_range(ext_bios)
+                return
             super().do_GET()
             return
         if parsed.path == "/api/me":
