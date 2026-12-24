@@ -2377,14 +2377,6 @@ self.onmessage = async (e) => {
     renderTeamGrid();
     reWarmLobbyState();
 
-    if (outcome === 'loss') {
-      els.resultBanner.hidden = true;
-      els.revengeModal.hidden = true;
-      // Sem revanche contra o mesmo time: volta direto para o lobby com aposta normal
-      openBetModal(null, state.mode === 'pk' ? 'pk' : 'normal');
-      return;
-    }
-
     const payout = settled ? settled.payout_cents : 0;
     els.resultBanner.hidden = false;
     els.resultBanner.className = 'result-banner';

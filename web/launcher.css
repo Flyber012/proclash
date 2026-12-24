@@ -1793,30 +1793,30 @@ body.is-touch-device .losstime-timer {
 /* ---------------- TOPBAR MENOR NO CELULAR ---------------- */
 @media (max-width: 720px) {
   .topbar {
-    padding: 3px 2px;
-    gap: 5px;
-    margin-bottom: 8px;
+    padding: 3px 2px !important;
+    gap: 5px !important;
+    margin-bottom: 8px !important;
   }
-  .brand-wrap { gap: 4px; }
-  .topbar-logo { height: 22px; width: auto; }
+  .brand-wrap { gap: 4px !important; }
+  .topbar-logo { height: 22px !important; width: auto !important; }
   .club-pill-mini {
-    padding: 2px 6px;
-    gap: 5px;
-    font-size: 9px;
+    padding: 2px 6px !important;
+    gap: 5px !important;
+    font-size: 9px !important;
   }
-  .topbar-club-crest { width: 16px; height: 16px; }
-  .topbar-club-name { font-size: 9px; }
-  .topbar-right { gap: 4px; }
+  .topbar-club-crest { width: 16px !important; height: 16px !important; }
+  .topbar-club-name { font-size: 9px !important; }
+  .topbar-right { gap: 4px !important; }
   .topbar-right .mini-capsule {
-    padding: 2px 5px;
-    font-size: 9px;
-    gap: 4px;
+    padding: 2px 5px !important;
+    font-size: 9px !important;
+    gap: 4px !important;
   }
-  .dot { width: 4px; height: 4px; }
-  .status-pill, .device-pill { font-size: 8px; }
-  .wallet-capsule strong { font-size: 10px; }
-  .pix-mini-link { font-size: 9px; padding: 1px 6px; }
-  .logout-mini-btn { font-size: 9px; padding: 0 4px; }
-  .gp-dot { width: 14px; height: 14px; }
-  .gp-dot .ic { width: 9px; height: 9px; }
+  .dot { width: 4px !important; height: 4px !important; }
+  .status-pill, .device-pill { font-size: 8px !important; }
+  .wallet-capsule strong { font-size: 10px !important; }
+  .pix-mini-link { font-size: 9px !important; padding: 1px 6px !important; }
+  .logout-mini-btn { font-size: 9px !important; padding: 0 4px !important; }
+  .gp-dot { width: 14px !important; height: 14px !important; }
+  .gp-dot .ic { width: 9px !important; height: 9px !important; }
 }
