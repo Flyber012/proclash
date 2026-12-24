@@ -371,7 +371,9 @@
     prestage: null,
     touchEnabled: false,
     touchOverride: null,
-    hdFilter: localStorage.getItem('proclash_hd_filter') !== '0',
+    hdFilter: /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
+      ? localStorage.getItem('proclash_hd_mobile') === '1'
+      : localStorage.getItem('proclash_hd_filter') !== '0',
   };
 
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -2843,6 +2845,10 @@ self.onmessage = async (e) => {
       els.emuFrame.focus();
       bridge.focusScreen();
       startMatchWatcher(bridge);
+      // Celular: processador do PS2 emulado a 60% para aliviar o aparelho.
+      if (detectMobileOrTouch()) {
+        try { els.emuFrame.contentWindow.Module?._pcsx2web_set_ee_cycle_rate?.(-2); } catch {}
+      }
     } catch (err) {
       cancelPrestage();
       els.loadingTitle.textContent = 'Não foi possível carregar a partida';
@@ -2965,6 +2971,7 @@ self.onmessage = async (e) => {
     const applyHdFilter = (enabled) => {
       state.hdFilter = !!enabled;
       localStorage.setItem('proclash_hd_filter', state.hdFilter ? '1' : '0');
+      localStorage.setItem('proclash_hd_mobile', state.hdFilter ? '1' : '0');
       if (els.hdFilterBtn) {
         els.hdFilterBtn.classList.toggle('on', state.hdFilter);
         els.hdFilterBtn.textContent = state.hdFilter ? 'Filtro HD: ON' : 'Filtro HD: OFF';
