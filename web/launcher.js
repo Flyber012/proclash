@@ -86,14 +86,14 @@
     userDisplayName: $('user-display-name'),
     logoutBtn: $('logout-btn'),
 
-    localCacheBanner: $('local-cache-banner'),
-    cacheBannerDesc: $('cache-banner-desc'),
+    firstUpdateModal: $('first-update-modal'),
+    firstUpdateTitle: $('first-update-title'),
+    firstUpdateDesc: $('first-update-desc'),
+    firstUpdateActions: $('first-update-actions'),
+    firstUpdateRetryBtn: $('first-update-retry-btn'),
     cacheProgressWrap: $('cache-progress-wrap'),
     cacheProgressFill: $('cache-progress-fill'),
     cacheProgressLabel: $('cache-progress-label'),
-    downloadCacheBtn: $('download-cache-btn'),
-    downloadIsoBtn: $('download-opfs-iso-btn'),
-    dismissCacheBtn: $('dismiss-cache-btn'),
 
     myTeamsCount: $('my-teams-count'),
     resultBanner: $('result-banner'),
@@ -657,7 +657,7 @@
     els.squadModal.hidden = false;
   }
 
-  // ---------------- LOCAL CACHE DOWNLOADER ----------------
+  // ---------------- FIRST-TIME UPDATE (browser cache) ----------------
   async function checkLocalCacheStatus() {
     const flagged = localStorage.getItem(CACHE_FLAG_KEY) === '1';
     let hasAllCore = false;
@@ -672,41 +672,37 @@
     } catch {}
     state.localCached = flagged && hasAllCore;
     await checkOpfsIsoStatus();
-    const dismissed = localStorage.getItem('proclash_cache_dismissed') === '1';
-    if (els.localCacheBanner) {
-      els.localCacheBanner.hidden = (state.localCached && state.isoCached) || (dismissed && !state.downloadingIso);
-      els.cacheBannerDesc.textContent = state.downloadingIso
-        ? 'Salvando a ISO (1,5 GB) no navegador em segundo plano. Você já pode jogar enquanto ela baixa.'
-        : state.isoCached
-          ? 'ISO e dados locais salvos. O jogo roda direto do navegador.'
-          : state.localCached
-            ? 'Salve a ISO do jogo (1,5 GB) no navegador para rodar 100% local, sem depender da rede.'
-            : 'Salva motor PS2, BIOS e estados de partida (~43 MB) direto no navegador.';
-    }
-    if (els.downloadCacheBtn && !state.downloadingCache) {
-      els.downloadCacheBtn.disabled = state.localCached;
-      els.downloadCacheBtn.textContent = state.localCached ? 'Dados salvos' : 'Baixar Dados';
-    }
-    if (els.downloadIsoBtn) {
-      els.downloadIsoBtn.disabled = state.downloadingIso || state.isoCached || !navigator.storage?.getDirectory;
-      els.downloadIsoBtn.textContent = state.downloadingIso
-        ? 'Baixando ISO...'
-        : state.isoCached ? 'ISO salva' : 'Baixar ISO (1,5 GB)';
-    }
     return state.localCached;
   }
 
-  // The ISO caches itself in the browser (OPFS) on the first visit, in the background, so the
-  // player never downloads a 1.5 GB file to the computer. It waits until the emulator has
-  // finished booting so it doesn't compete with the first disc reads, and pauses during matches.
-  function maybeStartAutoIsoDownload() {
-    if (state.isoCached || state.downloadingIso || state.autoIsoStarted || !navigator.storage?.getDirectory)
-      return;
-    const bridge = getBridge();
-    if (!bridge || bridge.status().vmState !== 'running' || bridge.findEeBase() < 0)
-      return;
-    state.autoIsoStarted = true;
-    setTimeout(() => { if (!state.isoCached && !state.downloadingIso) downloadIsoToOpfs(true); }, 1500);
+  // Triggered only when the player clicks Play for the first time: downloads the core files
+  // (~43 MB) and the ISO (1.5 GB) into the browser in one screen, then reloads to activate
+  // the local ISO. Once both flags are set this never runs again.
+  let firstUpdateRunning = false;
+  async function runFirstTimeUpdate() {
+    if (firstUpdateRunning) return;
+    firstUpdateRunning = true;
+    els.firstUpdateModal.hidden = false;
+    els.firstUpdateActions.hidden = true;
+    els.firstUpdateTitle.textContent = 'Atualizando jogo...';
+    els.firstUpdateDesc.textContent = 'Baixando os arquivos do jogo (dados + ISO de 1,5 GB) e salvando no navegador. Isso acontece só na primeira vez; depois o jogo roda direto do navegador, sem esperar a internet.';
+    setCacheProgress(0, 'Preparando...');
+    try {
+      if (!state.localCached) await downloadAssetsToLocal();
+      if (!state.isoCached) await downloadIsoToOpfs();
+      els.firstUpdateTitle.textContent = 'Tudo pronto!';
+      els.firstUpdateDesc.textContent = 'Atualização concluída. Abrindo o jogo...';
+      setCacheProgress(100, 'Jogo atualizado!');
+      setTimeout(() => location.reload(), 1200);
+    } catch (err) {
+      els.firstUpdateTitle.textContent = 'Não foi possível atualizar';
+      els.firstUpdateDesc.textContent = (err && err.message)
+        ? `${err.message} Verifique sua conexão e tente novamente; o progresso já baixado é aproveitado.`
+        : 'Verifique sua conexão e tente novamente; o progresso já baixado é aproveitado.';
+      els.firstUpdateActions.hidden = false;
+    } finally {
+      firstUpdateRunning = false;
+    }
   }
 
   async function checkOpfsIsoStatus() {
@@ -738,9 +734,6 @@
   async function downloadAssetsToLocal() {
     if (state.downloadingCache) return;
     state.downloadingCache = true;
-    els.downloadCacheBtn.disabled = true;
-    els.cacheProgressWrap.hidden = false;
-    els.localCacheBanner.hidden = false;
 
     const totalEstimated = CORE_CACHE_URLS.reduce((s, x) => s + x.est, 0);
     let downloaded = 0;
@@ -788,16 +781,12 @@
       }
 
       downloaded = totalEstimated;
-      updateProgress('Concluído!');
+      updateProgress('Arquivos do jogo salvos!');
       localStorage.setItem(CACHE_FLAG_KEY, '1');
-      localStorage.removeItem('proclash_cache_dismissed');
       state.localCached = true;
-      els.cacheBannerDesc.textContent = 'Dados locais salvos. As partidas iniciarão mais rápido.';
-      setTimeout(() => {
-        if (state.localCached && state.isoCached) els.localCacheBanner.hidden = true;
-      }, 1500);
     } catch (err) {
       els.cacheProgressLabel.textContent = `Erro no download: ${err.message}`;
+      throw err;
     } finally {
       state.downloadingCache = false;
       await checkLocalCacheStatus();
@@ -806,25 +795,26 @@
 
   // Stores the full 1.5 GB ISO in Origin Private File System so the PS2 emulator reads it
   // locally (~1-2 ms/sector) instead of paying an HTTP round trip per disc read.
-  async function downloadIsoToOpfs(auto = false) {
+  // Stores the full 1.5 GB ISO in Origin Private File System so the PS2 emulator reads it
+  // locally (~1-2 ms/sector) instead of paying an HTTP round trip per disc read.
+  async function downloadIsoToOpfs() {
     if (state.downloadingIso || !navigator.storage?.getDirectory) return;
     state.downloadingIso = true;
     const ac = new AbortController();
     state.isoDownloadAbort = ac;
-    if (els.downloadIsoBtn) {
-      els.downloadIsoBtn.disabled = true;
-      els.downloadIsoBtn.textContent = 'Baixando ISO...';
-    }
-    if (els.downloadCacheBtn) els.downloadCacheBtn.disabled = true;
-    els.localCacheBanner.hidden = false;
-    els.cacheBannerDesc.textContent = auto
-      ? 'Salvando a ISO (1,5 GB) no navegador em segundo plano. Você já pode jogar enquanto ela baixa.'
-      : 'Salvando a ISO (1,5 GB) no navegador...';
     setCacheProgress(0, 'Verificando a ISO...');
 
-    let handle = null;
     let writable = null;
-    try {
+    const run = async () => {
+      // Another tab (or a previous reload) may have finished this while we waited for the lock.
+      if (localStorage.getItem(OPFS_ISO_READY_KEY) === '1') {
+        await checkOpfsIsoStatus();
+        if (state.isoCached) {
+          setCacheProgress(100, 'ISO salva no navegador!');
+          return;
+        }
+      }
+
       const probe = await fetch('/bomba6.iso', {
         headers: { Range: 'bytes=0-2047' }, cache: 'no-store', signal: ac.signal,
       });
@@ -840,17 +830,33 @@
       }
 
       const root = await navigator.storage.getDirectory();
-      handle = await root.getFileHandle(OPFS_ISO_NAME, { create: true });
+      const handle = await root.getFileHandle(OPFS_ISO_NAME, { create: true });
       let existing = (await handle.getFile()).size;
-      if (existing > OPFS_ISO_SIZE) {
-        writable = await handle.createWritable();
-        await writable.truncate(0);
-        existing = 0;
-      } else {
-        writable = await handle.createWritable({ keepExistingData: existing > 0 });
+      const tooBig = existing > OPFS_ISO_SIZE;
+      // createWritable() throws InvalidStateError while another tab / sync access handle still
+      // holds the OPFS file lock (common right after a reload). Wait for it to be released.
+      let lockErr;
+      for (let attempt = 0; attempt < 8; attempt++) {
+        try {
+          writable = await handle.createWritable({ keepExistingData: !tooBig && existing > 0 });
+          if (tooBig) {
+            await writable.truncate(0);
+            existing = 0;
+          }
+          lockErr = null;
+          break;
+        } catch (err) {
+          lockErr = err;
+          if (!['NoModificationAllowedError', 'InvalidStateError', 'NotAllowedError', 'AbortError'].includes(err?.name))
+            throw err;
+          await sleep(600 * (attempt + 1));
+        }
       }
+      if (lockErr)
+        throw new Error('A ISO está em uso por outra aba do navegador. Feche as outras abas do ProClash e tente novamente.');
+
       setCacheProgress(Math.round((existing / OPFS_ISO_SIZE) * 100),
-        existing > 0 ? `Retomando de ${(existing / 1048576).toFixed(0)} MB...` : 'Baixando ISO...');
+        existing > 0 ? `Retomando de ${(existing / 1048576).toFixed(0)} MB...` : 'Baixando ISO (1,5 GB)...');
 
       // Fetch up to OPFS_ISO_PARALLEL chunks ahead, but always write them to OPFS in strict
       // file order: FileSystemWritableFileStream.write() has no reliable random-access position.
@@ -887,13 +893,7 @@
       };
 
       while (nextWrite < OPFS_ISO_SIZE && !ac.signal.aborted) {
-        // Pause the background download while a match is running so it doesn't compete with
-        // the emulator's disc reads; it resumes from the exact offset right after the match.
-        if (state.playing) {
-          await sleep(600);
-          continue;
-        }
-        while (active < OPFS_ISO_PARALLEL && nextFetch < OPFS_ISO_SIZE && !state.playing) {
+        while (active < OPFS_ISO_PARALLEL && nextFetch < OPFS_ISO_SIZE) {
           const start = nextFetch;
           nextFetch += Math.min(OPFS_ISO_CHUNK, OPFS_ISO_SIZE - start);
           launch(start);
@@ -917,20 +917,22 @@
       const f = await handle.getFile();
       if (f.size !== OPFS_ISO_SIZE) throw new Error(`Arquivo salvo incompleto (${f.size} bytes).`);
       localStorage.setItem(OPFS_ISO_READY_KEY, '1');
-      localStorage.removeItem('proclash_cache_dismissed');
       state.isoCached = true;
       setCacheProgress(100, 'ISO salva no navegador!');
-      els.cacheBannerDesc.textContent = 'ISO e dados locais salvos. Recarregando para ativar a ISO local...';
-      setTimeout(() => {
-        if (state.isoCached && !state.playing) location.reload();
-      }, 1200);
+    };
+
+    try {
+      // Serialize writes across tabs so two open ProClash tabs never fight over the OPFS file.
+      if (navigator.locks?.request)
+        await navigator.locks.request('proclash-opfs-iso-writer', run);
+      else
+        await run();
     } catch (err) {
       if (writable) await writable.abort().catch(() => {}); // keeps the partial file for resuming
       state.isoCached = false;
       try { localStorage.removeItem(OPFS_ISO_READY_KEY); } catch {}
-      els.cacheProgressLabel.textContent = auto
-        ? `ISO: ${err.message} (tentará de novo na próxima visita)`
-        : `Erro ao baixar ISO: ${err.message}`;
+      els.cacheProgressLabel.textContent = `Erro ao baixar ISO: ${err.message}`;
+      throw err;
     } finally {
       state.downloadingIso = false;
       state.isoDownloadAbort = null;
@@ -983,7 +985,6 @@
         els.emuStatusText.textContent = state.isoCached
           ? 'Pronto para jogar (ISO Local)'
           : state.localCached ? 'Pronto para jogar (Dados Locais)' : 'Motor PS2 pronto';
-        maybeStartAutoIsoDownload();
         setTimeout(tick, 1500);
         return;
       }
@@ -1344,6 +1345,11 @@
 
   function openBetModal(rematchRival = null, forcedMode = null) {
     if (!state.playerTeam || !state.user) return;
+    // First time the player clicks Play: install the game files + ISO in the browser once.
+    if (!state.localCached || !state.isoCached) {
+      runFirstTimeUpdate();
+      return;
+    }
     if (forcedMode === 'normal' || forcedMode === 'pk') {
       state.mode = forcedMode;
     }
@@ -2812,18 +2818,7 @@
     applyHdFilter(state.hdFilter);
     els.hdFilterBtn?.addEventListener('click', () => applyHdFilter(!state.hdFilter));
 
-    els.downloadCacheBtn.addEventListener('click', downloadAssetsToLocal);
-    if (els.downloadIsoBtn) els.downloadIsoBtn.addEventListener('click', downloadIsoToOpfs);
-    els.dismissCacheBtn.addEventListener('click', () => {
-      localStorage.setItem('proclash_cache_dismissed', '1');
-      els.localCacheBanner.hidden = true;
-    });
-    els.emuPill.addEventListener('click', () => {
-      if (!state.localCached || !state.isoCached) {
-        localStorage.removeItem('proclash_cache_dismissed');
-        els.localCacheBanner.hidden = false;
-      }
-    });
+    els.firstUpdateRetryBtn.addEventListener('click', runFirstTimeUpdate);
 
     els.heroPlayBtn.addEventListener('click', () => openBetModal(null));
 

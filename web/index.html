@@ -158,31 +158,29 @@
       </div>
     </header>
 
-    <!-- FIRST-TIME LOCAL CACHE BANNER -->
-    <section id="local-cache-banner" class="cache-banner" hidden>
-      <div class="cache-banner-left">
-        <div class="icon-spin-wrap sm">
-          <img src="/assets/proclash-icon.png" alt="" class="proclash-spin-icon sm">
+    <!-- FIRST-TIME UPDATE SCREEN (runs once, when the player first clicks Play) -->
+    <div id="first-update-modal" class="modal-backdrop" hidden>
+      <div class="modal-card" style="text-align:center;">
+        <div class="icon-spin-wrap lg" style="margin:0 auto 12px;">
+          <span class="halo-ring"></span>
+          <img src="/assets/proclash-icon.png" alt="ProClash" class="proclash-spin-icon lg">
         </div>
-        <div>
-          <strong>Baixe os dados locais do jogo para iniciar mais rápido</strong>
-          <p id="cache-banner-desc">Salva motor PS2, BIOS e estados de partida (~43 MB) direto no navegador.</p>
-        </div>
-      </div>
-      <div class="cache-banner-right">
-        <div id="cache-progress-wrap" class="cache-progress-wrap" hidden>
+        <h2 id="first-update-title">Atualizando jogo...</h2>
+        <p id="first-update-desc" style="margin:8px 0 16px; font-size:13px; color:var(--muted);">
+          Baixando os arquivos do jogo (dados + ISO de 1,5 GB) e salvando no navegador.
+          Isso acontece só na primeira vez; depois o jogo roda direto do navegador, sem esperar a internet.
+        </p>
+        <div id="cache-progress-wrap" class="cache-progress-wrap">
           <div class="cache-progress-bar">
             <div id="cache-progress-fill" class="cache-progress-fill" style="width:0%"></div>
           </div>
           <span id="cache-progress-label" class="cache-progress-label">0% • Preparando...</span>
         </div>
-        <div class="cache-actions">
-          <button type="button" id="download-cache-btn" class="btn-primary">Baixar Dados</button>
-          <button type="button" id="download-opfs-iso-btn" class="btn-ghost-sm">Baixar ISO (1,5 GB)</button>
-          <button type="button" id="dismiss-cache-btn" class="btn-ghost-sm">Depois</button>
+        <div id="first-update-actions" hidden style="margin-top:14px;">
+          <button type="button" id="first-update-retry-btn" class="btn-primary">Tentar novamente</button>
         </div>
       </div>
-    </section>
+    </div>
 
     <!-- RESULT BANNER -->
     <div id="result-banner" class="result-banner" hidden>
