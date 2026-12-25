@@ -1832,7 +1832,6 @@ body.is-touch-device .losstime-timer {
   .match-hud { padding: 2px 6px !important; min-height: 0 !important; gap: 4px; zoom: 0.72; }
 }
 /* iPhone não trava a orientação: gira a tela da partida */
-.psp-exit-overlay { position: fixed; z-index: 10001; top: max(12px, env(safe-area-inset-top)); left: max(12px, env(safe-area-inset-left)); opacity: .92; }
 @media (orientation: portrait) and (pointer: coarse) {
   .match-screen:not(.is-idle) {
     inset: auto; top: 0; left: 100vw;

@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="light">
   <title>ProClash</title>
   <link rel="icon" href="/assets/favicon.png" type="image/png">
-  <link rel="stylesheet" href="/launcher.css?v=proclash35">
+  <link rel="stylesheet" href="/launcher.css?v=proclash33">
   <link rel="manifest" href="/manifest.json">
   <link rel="apple-touch-icon" href="/icons/app-192.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -138,7 +138,7 @@
       </div>
 
       <div class="topbar-right">
-        <div class="mini-capsule status-pill" id="emu-pill" title="Status do jogo PSP">
+        <div class="mini-capsule status-pill" id="emu-pill" title="Status do motor PS2">
           <span class="dot" id="emu-dot"></span>
           <span id="emu-status-text">Verificando...</span>
         </div>
@@ -168,9 +168,10 @@
           <span class="halo-ring"></span>
           <img src="/assets/proclash-icon.png" alt="ProClash" class="proclash-spin-icon lg">
         </div>
-        <h2 id="first-update-title">Preparando jogo PSP...</h2>
+        <h2 id="first-update-title">Atualizando jogo...</h2>
         <p id="first-update-desc" style="margin:8px 0 16px; font-size:13px; color:var(--muted);">
-          Carregando o PPSSPP e Pro Evolution Soccer 2012 para PSP.
+          Baixando os arquivos do jogo (dados + ISO de 1,5 GB) e salvando no navegador.
+          Isso acontece só na primeira vez; depois o jogo roda direto do navegador, sem esperar a internet.
         </p>
         <div id="cache-progress-wrap" class="cache-progress-wrap">
           <div class="cache-progress-bar">
@@ -216,9 +217,9 @@
               <img id="card-club-crest" src="" alt="" class="emblem-crest">
             </div>
             <div class="card-3d-body">
-              <h2>JOGO PSP</h2>
-              <p>Escolha o modo e sorteie o adversário antes de abrir Pro Evolution Soccer 2012 para PSP.</p>
-              <span class="card-cta-tag">Configurar partida</span>
+              <h2>PARTIDA RÁPIDA</h2>
+              <p>Escolha seu clube, defina sua aposta e enfrente um adversário sorteado valendo 2x o prêmio.</p>
+              <span class="card-cta-tag">Jogar Agora</span>
             </div>
           </article>
 
@@ -231,9 +232,9 @@
               <svg class="emblem-svg"><use href="#ic-target"/></svg>
             </div>
             <div class="card-3d-body">
-              <h2>CONFIGURAR PARTIDA</h2>
-              <p>Sorteie o adversário para pênaltis e abra o jogo PSP com esse confronto selecionado.</p>
-              <span class="card-cta-tag">Configurar pênaltis</span>
+              <h2>SÓ PÊNALTIS</h2>
+              <p>Disputa direta na marca da cal. Acerte as cobranças e leve o dobro da sua aposta.</p>
+              <span class="card-cta-tag">Bater Pênaltis</span>
             </div>
           </article>
 
@@ -332,8 +333,8 @@
                 <span class="play-btn-content">
                   <img src="/assets/proclash-icon.png" alt="" class="play-btn-icon">
                   <span class="play-btn-texts">
-                    <strong class="play-btn-title">ABRIR JOGO PSP</strong>
-                    <small class="play-btn-sub">Escolher modo • sortear adversário</small>
+                    <strong class="play-btn-title">JOGAR PARTIDA</strong>
+                    <small class="play-btn-sub">Escolher Aposta • Sorteio de Rival</small>
                   </span>
                   <svg class="play-arrow-ic"><use href="#ic-play"/></svg>
                 </span>
@@ -467,11 +468,11 @@
     </div>
   </main>
 
-  <!-- PSP PRE-MATCH STEP 1: MODE SELECTION -->
+  <!-- PRE-MATCH STEP 1: BET SELECTION MODAL -->
   <div id="bet-modal" class="modal-backdrop" hidden>
     <div class="modal-card wizard-card">
       <div class="modal-head">
-        <h2>Etapa 1 • Configurar partida PSP</h2>
+        <h2>Etapa 1 • Escolha sua Aposta</h2>
         <button type="button" id="close-bet-btn" class="btn-ghost-sm">Fechar</button>
       </div>
 
@@ -487,16 +488,37 @@
       <div class="mode-pills">
         <button type="button" class="mode-pill active" data-mode="normal">
           <strong>Partida Normal</strong>
-          <span>Escolha o adversário antes de abrir o PSP</span>
+          <span>Partida Oficial • Prêmio 2x</span>
         </button>
         <button type="button" class="mode-pill" data-mode="pk">
           <strong>Só Pênaltis</strong>
-          <span>Abra o modo de pênaltis no jogo PSP</span>
+          <span>Decisão Direta • Prêmio 2x</span>
         </button>
       </div>
 
+      <div class="bet-amount-box">
+        <label class="field">
+          <span>Valor da Aposta (mín. R$ 10,00)</span>
+          <div class="pix-presets">
+            <button type="button" class="bet-preset" data-cents="1000">R$ 10</button>
+            <button type="button" class="bet-preset" data-cents="2500">R$ 25</button>
+            <button type="button" class="bet-preset active" data-cents="5000">R$ 50</button>
+            <button type="button" class="bet-preset" data-cents="10000">R$ 100</button>
+            <button type="button" class="bet-preset" data-cents="25000">R$ 250</button>
+            <button type="button" id="bet-allin-btn" class="bet-preset">Tudo</button>
+          </div>
+          <input id="bet-custom-input" type="number" min="10" step="5" value="50">
+        </label>
+        <div class="bet-payout-summary">
+          <span>Retorno em caso de vitória (2x):</span>
+          <strong id="bet-payout-val">R$ 100,00</strong>
+        </div>
+        <div id="bet-error" class="form-error" hidden></div>
+      </div>
+
       <div class="modal-actions-col">
-        <button type="button" id="go-slot-btn" class="btn-primary full">Sortear adversário</button>
+        <button type="button" id="go-slot-btn" class="btn-primary full">Sortear Adversário</button>
+        <button type="button" id="bet-topup-btn" class="btn-pix full" hidden>Saldo Insuficiente • Depositar via PIX</button>
       </div>
     </div>
   </div>
@@ -506,9 +528,9 @@
     <div class="slot-arena">
       <div class="slot-top-bar">
         <div class="slot-title-wrap">
-          <span class="slot-step-pill">ETAPA 2 • SORTEIO DO ADVERSÁRIO</span>
+          <span class="slot-step-pill">ETAPA 2 • SORTEIO OFICIAL</span>
           <h2 id="casino-banner-text">SORTEANDO ADVERSÁRIO...</h2>
-          <p class="slot-subtitle">Confronto para configurar no PSP • <span id="slot-mode-label">Partida PSP</span></p>
+          <p class="slot-subtitle">Aposta <strong id="slot-bet-label">R$ 50,00</strong> • <span id="slot-mode-label">Partida Oficial • Prêmio 2x</span></p>
         </div>
         <button type="button" id="close-slot-btn" class="btn-ghost-sm">Cancelar</button>
       </div>
@@ -545,13 +567,13 @@
       <div id="slot-feedback" class="form-info" hidden></div>
 
       <div class="slot-actions-bar">
-          <button type="button" id="slot-back-bet-btn" class="btn-ghost-sm">Alterar modo</button>
+        <button type="button" id="slot-back-bet-btn" class="btn-ghost-sm">Alterar aposta</button>
         <div class="slot-main-btns">
           <button type="button" id="slot-reroll-btn" class="btn-secondary big">
             Sortear Outro (3 grátis)
           </button>
           <button type="button" id="slot-launch-btn" class="btn-primary big">
-            Abrir jogo com este adversário
+            Ir para o Jogo
           </button>
         </div>
         <span id="slot-reroll-hint" class="slot-hint-right">3 sorteios grátis • Depois R$ 5,00 por giro</span>
@@ -868,10 +890,10 @@
         </div>
       </div>
 
+      <iframe id="emu-frame" title="ProClash Engine" src="/emu.html?embedded=1&startmuted=1&bios=/bios.bin&disc=/bomba6.iso&state=/states/uniform.p2s&v=proclash12" allow="autoplay; fullscreen; gamepad"></iframe>
     </div>
   </section>
 
-  <button type="button" id="psp-exit-btn" class="psp-exit-overlay" hidden>Voltar ao ProClash</button>
-  <script src="/launcher.js?v=proclash36"></script>
+  <script src="/launcher.js?v=proclash33"></script>
 </body>
 </html>

@@ -4,9 +4,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     HOST=0.0.0.0 \
     PORT=10000 \
-    PROCLASH_ISO_URL="" \
-    PROCLASH_PSP_ISO_URL="https://pub-6856496d7d524a94ab080cc1f490f83b.r2.dev/bomba-psp.iso" \
-    PROCLASH_PSP_STATE_URL="https://pub-6856496d7d524a94ab080cc1f490f83b.r2.dev/quick-match.state"
+    PROCLASH_ISO_URL=
 
 WORKDIR /app
 
@@ -17,8 +15,8 @@ COPY tools ./tools
 COPY web ./web
 COPY Arquivos ./Arquivos
 
-# A ISO e os dados PSP ficam no Cloudflare R2; o emulador os busca quando inicia.
-# A variavel PSP abaixo aponta para a ISO de Pro Evolution Soccer 2012.
+# A ISO (~1,5 GB) fica no Cloudflare R2 e e lida sob demanda via byte ranges.
+# Defina PROCLASH_ISO_URL = URL publica do objeto no Render (nao baixar no build nem no boot).
 RUN mkdir -p /app/data /app/web/assets/players/.miss
 
 EXPOSE 10000

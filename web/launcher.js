@@ -178,6 +178,7 @@
 
     slotModal: $('slot-modal'),
     closeSlotBtn: $('close-slot-btn'),
+    slotBetLabel: $('slot-bet-label'),
     slotModeLabel: $('slot-mode-label'),
     casinoBannerText: $('casino-banner-text'),
     rouletteTrack: $('roulette-track'),
@@ -259,7 +260,6 @@
     loadingRefundBtn: $('loading-refund-btn'),
 
     emuFrame: $('emu-frame'),
-    pspExitBtn: $('psp-exit-btn'),
     hudHomeCrest: $('hud-home-crest'),
     hudHomeName: $('hud-home-name'),
     hudHomeGoals: $('hud-home-goals'),
@@ -369,9 +369,6 @@
     isoCacheSkipped: localStorage.getItem('proclash_iso_cache_skipped') === '1',
     prestageToken: 0,
     prestage: null,
-    pspPrewarmFrame: null,
-    pspPrewarmReady: false,
-    pspPendingMatch: null,
     touchEnabled: false,
     touchOverride: null,
     hdFilter: /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
@@ -683,12 +680,48 @@
   // Triggered only when the player clicks Play for the first time: downloads the core files
   // (~43 MB) and the ISO (1.5 GB) into the browser in one screen, then reloads to activate
   // the local ISO. Once both flags are set this never runs again.
+  let firstUpdateRunning = false;
   function markIsoCacheUnavailable() {
     state.isoCacheSkipped = true;
     try { localStorage.setItem('proclash_iso_cache_skipped', '1'); } catch {}
   }
-  function runFirstTimeUpdate() {
-    openPspSetup();
+  async function runFirstTimeUpdate() {
+    if (firstUpdateRunning) return;
+    firstUpdateRunning = true;
+    els.firstUpdateModal.hidden = false;
+    els.firstUpdateActions.hidden = true;
+    els.firstUpdateTitle.textContent = 'Atualizando jogo...';
+    els.firstUpdateDesc.textContent = 'Baixando os arquivos do jogo (dados + ISO de 1,5 GB) e salvando no navegador. Isso acontece só na primeira vez; depois o jogo roda direto do navegador, sem esperar a internet.';
+    setCacheProgress(0, 'Preparando...');
+    try {
+      if (!state.localCached) await downloadAssetsToLocal();
+      let skipped = state.isoCacheSkipped;
+      if (!state.isoCached && !skipped) {
+        const result = await downloadIsoToOpfs();
+        skipped = result === 'skipped';
+      }
+      els.firstUpdateTitle.textContent = 'Tudo pronto!';
+      els.firstUpdateDesc.textContent = skipped && !state.isoCached
+        ? 'Este navegador não permite salvar a ISO (1,5 GB) no aparelho. O jogo vai rodar direto pela internet — sem baixar nada para o computador.'
+        : 'Atualização concluída. Abrindo o jogo...';
+      setCacheProgress(100, 'Jogo atualizado!');
+      setTimeout(() => {
+        if (!state.isoCached) {
+          els.firstUpdateModal.hidden = true;
+          openBetModal();
+        } else {
+          location.reload();
+        }
+      }, 1500);
+    } catch (err) {
+      els.firstUpdateTitle.textContent = 'Não foi possível atualizar';
+      els.firstUpdateDesc.textContent = (err && err.message)
+        ? `${err.message} Verifique sua conexão e tente novamente; o progresso já baixado é aproveitado.`
+        : 'Verifique sua conexão e tente novamente; o progresso já baixado é aproveitado.';
+      els.firstUpdateActions.hidden = false;
+    } finally {
+      firstUpdateRunning = false;
+    }
   }
 
   async function checkOpfsIsoStatus() {
@@ -1449,86 +1482,66 @@ self.onmessage = async (e) => {
     renderMyTeamsGrid();
     renderTeamGrid();
     switchLobbyView('play');
-    if (els.emuDot) els.emuDot.classList.add('ready');
-    if (els.emuPill) els.emuPill.classList.add('ready');
-    if (els.emuStatusText) els.emuStatusText.textContent = 'Jogo PSP pronto';
+    checkLocalCacheStatus();
   }
 
   // ---------------- PRE-MATCH WIZARD: BET -> FULL-SCREEN ANIMATED DRAW ----------------
-  function openPspSetup(forcedMode = 'normal') {
-    if (!state.playerTeam || !state.user) return;
-    state.mode = forcedMode === 'pk' ? 'pk' : 'normal';
-    for (const pill of document.querySelectorAll('.mode-pill')) {
-      pill.classList.toggle('active', pill.dataset.mode === state.mode);
+  function syncBetUi() {
+    const cents = Math.max(1000, Math.round(Number(els.betCustomInput.value || 50) * 100));
+    state.wizardBetCents = cents;
+    els.betPayoutVal.textContent = formatBRL(cents * 2);
+
+    for (const b of document.querySelectorAll('.bet-preset[data-cents]')) {
+      b.classList.toggle('active', Number(b.dataset.cents) === cents);
     }
-    setCrestImg(els.betPlayerCrest, null, state.playerTeam);
-    els.betPlayerName.textContent = `${state.playerTeam.name} (OVR ${teamStatsOf(state.playerTeam).ovr})`;
-    els.betModal.hidden = false;
+
+    const bal = state.user ? state.user.balance_cents : 0;
+    const missing = cents > bal;
+    els.betTopupBtn.hidden = !missing;
+    els.betError.hidden = !missing;
+    if (missing) {
+      els.betError.textContent = `Saldo insuficiente (${formatBRL(bal)} disponível). Reduza a aposta ou deposite via PIX.`;
+    }
   }
 
-  function startPspMatch() {
-    if (!state.playerTeam || !state.cpuTeam) return;
-    const match = {
-      type: 'show-match',
-      homeName: state.playerTeam.name,
-      awayName: state.cpuTeam.name,
-      mode: state.mode === 'pk' ? 'pk' : 'normal',
-    };
-    const frame = state.pspPrewarmFrame;
-    if (!frame) {
-      const params = new URLSearchParams({
-        home: String(state.playerTeam.index),
-        away: String(state.cpuTeam.index),
-        homeName: state.playerTeam.name,
-        awayName: state.cpuTeam.name,
-        mode: match.mode,
-      });
-      window.location.assign(`/psp.html?${params}`);
+  function openBetModal(rematchRival = null, forcedMode = null) {
+    if (!state.playerTeam || !state.user) return;
+    // First time the player clicks Play: install the game files + ISO in the browser once.
+    if (!state.localCached || (!state.isoCached && !state.isoCacheSkipped)) {
+      runFirstTimeUpdate();
       return;
     }
+    if (forcedMode === 'normal' || forcedMode === 'pk') {
+      state.mode = forcedMode;
+    }
+    for (const p of document.querySelectorAll('.mode-pill')) {
+      p.classList.toggle('active', p.dataset.mode === state.mode);
+    }
+    state.rematchLockedRival = rematchRival;
+    setCrestImg(els.betPlayerCrest, null, state.playerTeam);
+    els.betPlayerName.textContent = `${state.playerTeam.name} (OVR ${teamStatsOf(state.playerTeam).ovr})`;
 
-    state.pspPendingMatch = match;
-    frame.style.opacity = '1';
-    frame.style.pointerEvents = 'auto';
-    frame.style.zIndex = '10000';
-    els.pspExitBtn.hidden = false;
-    try { frame.requestFullscreen?.().catch(() => {}); } catch {}
-    try { Promise.resolve(screen.orientation?.lock?.('landscape')).catch(() => {}); } catch {}
-    if (state.pspPrewarmReady) frame.contentWindow?.postMessage(match, location.origin);
-  }
+    if (rematchRival) {
+      els.betRematchTag.hidden = false;
+      els.betRematchRival.textContent = rematchRival.name;
+      els.goSlotBtn.textContent = 'Jogar Revanche Agora';
+    } else {
+      els.betRematchTag.hidden = true;
+      els.goSlotBtn.textContent = 'Sortear Adversário';
+    }
 
-  function prewarmPspMatch() {
-    if (state.pspPrewarmFrame) return;
-    const frame = document.createElement('iframe');
-    frame.title = 'Partida PSP carregando';
-    frame.src = '/psp.html?prewarm=1';
-    frame.allow = 'autoplay; fullscreen; gamepad';
-    frame.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;border:0;opacity:0;pointer-events:none;z-index:-1;';
-    frame.addEventListener('load', () => {
-      state.pspPrewarmReady = true;
-      if (state.pspPendingMatch) frame.contentWindow?.postMessage(state.pspPendingMatch, location.origin);
-    }, { once: true });
-    document.body.appendChild(frame);
-    state.pspPrewarmFrame = frame;
-  }
-
-  function disposePspPrewarm() {
-    state.pspPrewarmFrame?.remove();
-    state.pspPrewarmFrame = null;
-    state.pspPrewarmReady = false;
-    state.pspPendingMatch = null;
-    if (els.pspExitBtn) els.pspExitBtn.hidden = true;
+    syncBetUi();
+    els.betModal.hidden = false;
   }
 
   function updateRerollUi() {
     if (state.freeRerollsLeft > 0) {
       els.slotRerollBtn.textContent = `Sortear Outro (${state.freeRerollsLeft} grátis)`;
-      els.slotRerollHint.textContent = `${state.freeRerollsLeft} sorteios grátis restantes`;
+      els.slotRerollHint.textContent = `${state.freeRerollsLeft} sorteios grátis restantes • Depois R$ 5,00 por giro`;
     } else {
-      els.slotRerollBtn.textContent = 'Sorteios grátis esgotados';
-      els.slotRerollHint.textContent = 'O adversário sorteado foi definido';
+      els.slotRerollBtn.textContent = 'Sortear Outro (R$ 5,00)';
+      els.slotRerollHint.textContent = 'Giros grátis esgotados • Cada novo giro custa R$ 5,00';
     }
-    els.slotRerollBtn.disabled = !state.freeRerollsLeft || state.slotSpinning;
   }
 
   async function spinCasinoSlot() {
@@ -1585,15 +1598,19 @@ self.onmessage = async (e) => {
     els.slotAwayOvr.textContent = `${finalRival.league || ''} • OVR ${teamStatsOf(finalRival).ovr}`;
     els.casinoBannerText.textContent = `CONFRONTO DEFINIDO: ${finalRival.name.toUpperCase()}`;
 
-    state.slotSpinning = false;
     updateRerollUi();
+    els.slotRerollBtn.disabled = false;
     els.slotLaunchBtn.disabled = false;
+    state.slotSpinning = false;
+
+    // Immediately pre-stage the drawn match quietly (muted) in background!
+    startBackgroundPrestage(state.playerTeam, finalRival, state.mode);
   }
 
   function openSlotModal() {
     state.freeRerollsLeft = 3;
-    prewarmPspMatch();
-    els.slotModeLabel.textContent = state.mode === 'pk' ? 'Pênaltis PSP' : 'Partida PSP';
+    els.slotBetLabel.textContent = formatBRL(state.wizardBetCents);
+    els.slotModeLabel.textContent = state.mode === 'pk' ? 'Só Pênaltis • Prêmio 2x' : 'Partida Oficial • Prêmio 2x';
     setCrestImg(els.slotHomeCrest, null, state.playerTeam);
     els.slotHomeName.textContent = state.playerTeam.name;
     els.slotHomeOvr.textContent = `OVR ${teamStatsOf(state.playerTeam).ovr}`;
@@ -1970,7 +1987,7 @@ self.onmessage = async (e) => {
     if (openPlayAgain) {
       els.resultBanner.hidden = true;
       els.revengeModal.hidden = true;
-      openPspSetup(state.mode === 'pk' ? 'pk' : 'normal');
+      openBetModal(null, state.mode === 'pk' ? 'pk' : 'normal');
       return;
     }
 
@@ -2942,8 +2959,8 @@ self.onmessage = async (e) => {
     for (const btn of document.querySelectorAll('.pes19-nav .pill-tab[data-view]')) {
       btn.addEventListener('click', () => switchLobbyView(btn.dataset.view));
     }
-    wireCard3D(els.cardPlayNormal, () => openPspSetup('normal'));
-    wireCard3D(els.cardPlayPk, () => openPspSetup('pk'));
+    wireCard3D(els.cardPlayNormal, () => openBetModal(null, 'normal'));
+    wireCard3D(els.cardPlayPk, () => openBetModal(null, 'pk'));
     wireCard3D(els.cardMyTeams, () => switchLobbyView('my-teams'));
     wireCard3D(els.cardMarket, () => switchLobbyView('market'));
 
@@ -2966,7 +2983,7 @@ self.onmessage = async (e) => {
 
     els.firstUpdateRetryBtn.addEventListener('click', runFirstTimeUpdate);
 
-    els.heroPlayBtn.addEventListener('click', () => openPspSetup('normal'));
+    els.heroPlayBtn.addEventListener('click', () => openBetModal(null));
 
     // Step 1: Bet Modal
     els.closeBetBtn.addEventListener('click', () => { els.betModal.hidden = true; });
@@ -2977,7 +2994,34 @@ self.onmessage = async (e) => {
         state.mode = pill.dataset.mode === 'pk' ? 'pk' : 'normal';
       });
     }
+    for (const b of document.querySelectorAll('.bet-preset[data-cents]')) {
+      b.addEventListener('click', () => {
+        els.betCustomInput.value = String(Number(b.dataset.cents) / 100);
+        syncBetUi();
+      });
+    }
+    els.betAllinBtn.addEventListener('click', () => {
+      const balReais = Math.max(10, Math.floor((state.user?.balance_cents || 1000) / 100));
+      els.betCustomInput.value = String(balReais);
+      syncBetUi();
+    });
+    els.betCustomInput.addEventListener('input', syncBetUi);
+    els.betTopupBtn.addEventListener('click', () => {
+      const needed = Math.max(500, state.wizardBetCents - (state.user?.balance_cents || 0));
+      els.betModal.hidden = true;
+      openPixModal(needed);
+    });
     els.goSlotBtn.addEventListener('click', () => {
+      syncBetUi();
+      if (!state.user || state.user.balance_cents < state.wizardBetCents) {
+        els.betError.hidden = false;
+        return;
+      }
+      if (state.rematchLockedRival) {
+        state.cpuTeam = state.rematchLockedRival;
+        startMatch(false);
+        return;
+      }
       openSlotModal();
     });
 
@@ -2986,7 +3030,6 @@ self.onmessage = async (e) => {
       if (!state.slotSpinning) {
         cancelPrestage();
         els.slotModal.hidden = true;
-        disposePspPrewarm();
       }
     });
     els.slotBackBetBtn.addEventListener('click', () => {
@@ -2994,21 +3037,31 @@ self.onmessage = async (e) => {
       cancelPrestage();
       els.slotModal.hidden = true;
       els.betModal.hidden = false;
-      disposePspPrewarm();
     });
     els.slotRerollBtn.addEventListener('click', async () => {
-      if (state.slotSpinning || state.freeRerollsLeft <= 0) return;
-      state.freeRerollsLeft -= 1;
-      await spinCasinoSlot();
+      if (state.slotSpinning) return;
+      els.slotFeedback.hidden = true;
+      if (state.freeRerollsLeft > 0) {
+        state.freeRerollsLeft -= 1;
+        await spinCasinoSlot();
+      } else {
+        try {
+          els.slotRerollBtn.disabled = true;
+          const res = await api('/api/matches/reroll', { method: 'POST', body: '{}' });
+          state.user = res.user;
+          updateUserHeader();
+          els.slotFeedback.textContent = 'R$ 5,00 debitados para novo sorteio.';
+          els.slotFeedback.hidden = false;
+          await spinCasinoSlot();
+        } catch (err) {
+          els.slotRerollBtn.disabled = false;
+          els.slotFeedback.textContent = err.message;
+          els.slotFeedback.hidden = false;
+        }
+      }
     });
     els.slotLaunchBtn.addEventListener('click', () => {
-      if (!state.slotSpinning) startPspMatch();
-    });
-    els.pspExitBtn?.addEventListener('click', async () => {
-      if (document.fullscreenElement) {
-        try { await document.exitFullscreen(); } catch {}
-      }
-      disposePspPrewarm();
+      if (!state.slotSpinning) startMatch(false);
     });
 
     // Match Load Retry & Refund
@@ -3292,6 +3345,14 @@ self.onmessage = async (e) => {
   }
 
   async function init() {
+    // Clean up any partial/broken OPFS ISO so it can never trigger disc unreadable errors
+    try {
+      if (localStorage.getItem('proclash_opfs_iso_ready') !== '1' && navigator.storage?.getDirectory) {
+        const root = await navigator.storage.getDirectory();
+        await root.removeEntry('proclash-bomba6.iso').catch(() => {});
+      }
+    } catch {}
+
     const [teamsRes, rostersRes] = await Promise.all([
       fetch('/teams.json?v=proclash13', { cache: 'no-store' }),
       fetch('/rosters.json?v=proclash13', { cache: 'no-store' }),
@@ -3303,6 +3364,8 @@ self.onmessage = async (e) => {
     wireAuthUi();
     wireWizardAndModalsUi();
     wireTouchGamepad();
+    pollWarmupStatus();
+    ensureStateBytes('normal').catch(() => {});
 
     els.teamSearch.addEventListener('input', (e) => {
       state.search = e.target.value;
