@@ -127,9 +127,13 @@
 	]);
 
 	const params = new URLSearchParams(location.search);
+	// Prefer the hardware renderer on touch devices; the emulator falls back to software when WebGPU is unavailable.
+	const MOBILE_TOUCH = typeof matchMedia === 'function' && matchMedia('(pointer: coarse) and (hover: none)').matches;
 	const MIRROR_CONSOLE = params.get('console') === '1';
 	// The Graphics menu's stored choice, read once: the runtime takes it when it starts.
 	const RENDERER_CHOICE = (() => {
+		if (MOBILE_TOUCH)
+			return 'gpu';
 		try {
 			const v = localStorage.getItem(PREF_RENDERER);
 			return v === 'gpu' || v === 'sw' ? v : 'auto';
@@ -8685,7 +8689,8 @@
 		for (const r of gfxEls.scaleRadios)
 			r.checked = Number(r.value) === page.upscale;
 		// Only the GPU renderer draws above native; the software renderer ignores it.
-		gfxEls.scaleNote.textContent = gpu.mode && !gpu.mode.hw ?
+		gfxEls.scaleNote.textContent = MOBILE_TOUCH ?
+			'Mobile performance profile keeps native resolution.' : gpu.mode && !gpu.mode.hw ?
 			'Only the GPU renderer draws at 2×; this picture is drawn in software. Remembered in this browser.' :
 			'Remembered in this browser. Applies at once.';
 		// The CRT pictures are shaders of the WebGPU device; the 2D canvas has none.
@@ -8694,7 +8699,8 @@
 			r.checked = r.value === page.picture;
 			r.disabled = noShaders && PICTURE_MODES[r.value].shader !== 0;
 		}
-		gfxEls.pictureNote.textContent = noShaders ?
+		gfxEls.pictureNote.textContent = MOBILE_TOUCH ?
+			'CRT filters stay off on phones to reduce graphics load.' : noShaders ?
 			'CRT needs WebGPU graphics; this picture is on a 2D canvas. Remembered in this browser.' :
 			'Remembered in this browser. Applies at once.';
 	}
@@ -8777,6 +8783,7 @@
 	function wireGfxUi() {
 		for (const r of gfxEls.radios) {
 			r.checked = r.value === RENDERER_CHOICE;
+			r.disabled = MOBILE_TOUCH && r.value === 'sw';
 			r.addEventListener('change', () => {
 				if (!r.checked)
 					return;
@@ -8785,8 +8792,11 @@
 				renderGfx();
 			});
 		}
-		page.upscale = readPref(PREF_UPSCALE) === '2' ? 2 : 1;
+		page.upscale = !MOBILE_TOUCH && readPref(PREF_UPSCALE) === '2' ? 2 : 1;
+		if (MOBILE_TOUCH)
+			writePref(PREF_UPSCALE, '1');
 		for (const r of gfxEls.scaleRadios) {
+			r.disabled = MOBILE_TOUCH && Number(r.value) > 1;
 			r.addEventListener('change', () => {
 				if (!r.checked)
 					return;
@@ -9639,6 +9649,8 @@
 	};
 
 	function readPicturePref() {
+		if (MOBILE_TOUCH)
+			return 'smooth';
 		const v = readPref(PREF_PICTURE);
 		if (v in PICTURE_MODES)
 			return v;
@@ -9646,6 +9658,8 @@
 	}
 
 	function setPicture(mode) {
+		if (MOBILE_TOUCH && PICTURE_MODES[mode]?.shader)
+			mode = 'smooth';
 		page.picture = mode;
 		const m = PICTURE_MODES[mode];
 		setCrisp(m.crisp);
@@ -11598,7 +11612,7 @@
 			}
 		},
 		setHdFilter: (enabled) => {
-			const on = !!enabled;
+			const on = !!enabled && !MOBILE_TOUCH;
 			page.upscale = on ? 2 : 1;
 			writePref(PREF_UPSCALE, String(page.upscale));
 			try { if (api) api.setUpscale(page.upscale); } catch {}

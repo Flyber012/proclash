@@ -2845,10 +2845,6 @@ self.onmessage = async (e) => {
       els.emuFrame.focus();
       bridge.focusScreen();
       startMatchWatcher(bridge);
-      // Celular: processador do PS2 emulado a 60% para aliviar o aparelho.
-      if (detectMobileOrTouch()) {
-        try { els.emuFrame.contentWindow.Module?._pcsx2web_set_ee_cycle_rate?.(-2); } catch {}
-      }
     } catch (err) {
       cancelPrestage();
       els.loadingTitle.textContent = 'Não foi possível carregar a partida';
@@ -2969,7 +2965,7 @@ self.onmessage = async (e) => {
     els.goMarketBtn.addEventListener('click', () => switchLobbyView('market'));
 
     const applyHdFilter = (enabled) => {
-      state.hdFilter = !!enabled;
+      state.hdFilter = !!enabled && !detectMobileOrTouch();
       localStorage.setItem('proclash_hd_filter', state.hdFilter ? '1' : '0');
       localStorage.setItem('proclash_hd_mobile', state.hdFilter ? '1' : '0');
       if (els.hdFilterBtn) {
