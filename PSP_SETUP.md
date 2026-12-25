@@ -1,6 +1,6 @@
 # Configurar a ISO de PSP no Render
 
-Os botões de partida do ProClash abrem a configuração, sorteiam o adversário e passam o confronto para Pro Evolution Soccer 2012 PSP. O PPSSPP recebe a ISO em `/psp.iso` e usa espanhol. Quando há um estado salvo, o jogo abre em tela cheia e oculta a barra do emulador.
+Os botões de partida do ProClash abrem a configuração, sorteiam o adversário e começam a preparar o PPSSPP em segundo plano durante a roleta. Ao confirmar, a mesma instância aparece em tela cheia, com barra de progresso para os downloads. O PPSSPP recebe a ISO em `/psp.iso` e usa espanhol. Quando há um estado salvo, a barra do emulador fica oculta.
 
 ## Criar o estado inicial da partida
 
@@ -19,7 +19,7 @@ O objeto usado no bucket `proclash-iso` é `bomba-psp.iso`, com 1.805.778.944 by
 3. Selecione **Save, rebuild, and deploy**. Depois, `https://SEU-SERVICO.onrender.com/psp.iso` deve responder com a ISO e aceitar pedidos de faixa.
 4. Abra o ProClash, escolha partida normal ou pênaltis, sorteie o adversário e abra o PSP. O EmulatorJS busca o core na primeira abertura.
 
-A ISO tem 1,81 GB. O EmulatorJS guarda ROM e core no cache do navegador, com limite configurado em 2 GB; a primeira abertura baixa a ISO, e as seguintes podem reutilizar esse cache enquanto o navegador preservar o armazenamento local.
+A ISO tem 1,81 GB. O EmulatorJS guarda ROM e core no cache do navegador, com limite configurado em 2 GB; a primeira abertura mostra o progresso do download, e as seguintes podem reutilizar esse cache enquanto o navegador preservar o armazenamento local.
 
 O bucket está usando o domínio público `r2.dev`, que a Cloudflare limita para desenvolvimento. Para tráfego de produção, troque os valores por um domínio personalizado do bucket.
 

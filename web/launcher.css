@@ -1832,8 +1832,7 @@ body.is-touch-device .losstime-timer {
   .match-hud { padding: 2px 6px !important; min-height: 0 !important; gap: 4px; zoom: 0.72; }
 }
 /* iPhone não trava a orientação: gira a tela da partida */
-.psp-launch-link { display: block; width: fit-content; margin: 18px auto 0; padding: 12px 18px; border: 1px solid #cbd5e1; border-radius: 12px; color: #0f172a; background: #fff; font-weight: 700; text-decoration: none; }
-.psp-launch-link:hover, .psp-launch-link:focus-visible { border-color: #2563eb; color: #1d4ed8; }
+.psp-exit-overlay { position: fixed; z-index: 10001; top: max(12px, env(safe-area-inset-top)); left: max(12px, env(safe-area-inset-left)); opacity: .92; }
 @media (orientation: portrait) and (pointer: coarse) {
   .match-screen:not(.is-idle) {
     inset: auto; top: 0; left: 100vw;

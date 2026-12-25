@@ -15,7 +15,7 @@
     #game { width: 100%; height: calc(100vh - 92px); height: calc(100dvh - 92px); min-height: 320px; background: #000; }
     .hint { margin: 0; padding: 8px 14px; color: #cbd5e1; font-size: .8rem; text-align: center; }
     #matchup { display: none; padding: 8px 14px; color: #bfdbfe; text-align: center; font-weight: 700; }
-    #loading { position: fixed; inset: 0; z-index: 20; display: grid; place-content: center; gap: 18px; padding: 24px; background: #07111f; text-align: center; }
+    #loading { position: fixed; inset: 0; z-index: 20; display: grid; place-content: center; gap: 14px; padding: 24px; background: #07111f; text-align: center; }
     #loading[hidden] { display: none; }
     .spinner { width: 42px; height: 42px; margin: auto; border: 4px solid #334155; border-top-color: #38bdf8; border-radius: 50%; animation: spin .8s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
@@ -32,11 +32,16 @@
     <div class="spinner" aria-hidden="true"></div>
     <strong>Preparando a partida no PSP…</strong>
     <span id="loading-match"></span>
+    <progress id="loading-progress" max="100" value="0" hidden></progress>
+    <span id="loading-detail">Preparando o emulador…</span>
   </div>
   <p class="hint">Use os controles do PPSSPP para confirmar o confronto sorteado e iniciar a partida no menu do jogo.</p>
   <script>
     const matchParams = new URLSearchParams(location.search);
     const setupMode = matchParams.get('setup') === '1';
+    const prewarmMode = matchParams.get('prewarm') === '1';
+    let showMatchWhenReady = false;
+    let emulatorStarted = false;
     const homeName = matchParams.get('homeName');
     const awayName = matchParams.get('awayName');
     const matchMode = matchParams.get('mode') === 'pk' ? 'Pênaltis' : 'Partida normal';
@@ -51,22 +56,54 @@
       document.getElementById('loading-match').textContent = 'Abra uma partida rápida e salve o estado antes do início do jogo.';
     }
 
+    window.addEventListener('message', (event) => {
+      if (event.origin !== location.origin || event.data?.type !== 'show-match') return;
+      const home = String(event.data.homeName || 'Seu time');
+      const away = String(event.data.awayName || 'Adversário');
+      const mode = event.data.mode === 'pk' ? 'Pênaltis' : 'Partida normal';
+      const label = `Confronto sorteado: ${home} × ${away} • ${mode}`;
+      const matchup = document.getElementById('matchup');
+      matchup.textContent = label;
+      matchup.style.display = 'block';
+      document.getElementById('loading-match').textContent = label;
+      showMatchWhenReady = true;
+      if (emulatorStarted) document.getElementById('loading').hidden = true;
+      const emulator = window.EJS_emulator;
+      if (emulator?.setVolume) {
+        emulator.volume = 0.5;
+        emulator.muted = false;
+        emulator.setVolume(0.5);
+      }
+      window.dispatchEvent(new Event('resize'));
+    });
+
     EJS_player = '#game';
     EJS_core = 'psp';
     EJS_gameUrl = '/psp.iso';
     EJS_gameName = 'Pro Evolution Soccer 2012';
     EJS_pathtodata = 'https://cdn.emulatorjs.org/stable/data/';
     EJS_language = 'es-ES';
+    EJS_volume = prewarmMode ? 0 : 0.5;
     EJS_threads = true;
     EJS_cacheConfig = { enabled: true, cacheMaxSizeMB: 2048, cacheMaxAgeMins: 7200 };
+    EJS_CacheLimit = 2 * 1024 * 1024 * 1024;
     EJS_defaultOptions = {
       'ppsspp_internal_resolution': '480x272',
       'ppsspp_language': 'spanish'
     };
     EJS_startOnLoaded = true;
     EJS_onGameStart = function () {
+      emulatorStarted = true;
       document.body.classList.add('game-running');
       document.getElementById('loading').hidden = true;
+      if (showMatchWhenReady) {
+        const emulator = window.EJS_emulator;
+        if (emulator?.setVolume) {
+          emulator.volume = 0.5;
+          emulator.muted = false;
+          emulator.setVolume(0.5);
+        }
+      }
     };
     EJS_browserMode = 'mobile';
     EJS_color = '#1687ff';
@@ -81,7 +118,7 @@
       }
       const hideToolbar = hasStartState && !setupMode;
       if (hasStartState && !setupMode) EJS_loadStateURL = '/psp-start.state';
-      EJS_fullscreenOnLoaded = !setupMode;
+      EJS_fullscreenOnLoaded = !setupMode && !prewarmMode;
       EJS_Buttons = hideToolbar ? {
         playPause: false, restart: false, mute: false, settings: false, fullscreen: false,
         saveState: false, loadState: false, screenRecord: false, gamepad: navigator.maxTouchPoints > 0,
@@ -89,6 +126,20 @@
         quickSave: false, quickLoad: false, screenshot: false, cacheManager: false,
         exitEmulation: false
       } : {};
+      const game = document.getElementById('game');
+      const loadingDetail = document.getElementById('loading-detail');
+      const loadingProgress = document.getElementById('loading-progress');
+      const progressObserver = new MutationObserver(() => {
+        const message = (game.innerText || '').trim();
+        if (!message) return;
+        loadingDetail.textContent = message;
+        const match = message.match(/(\d+(?:\.\d+)?)%/);
+        if (match) {
+          loadingProgress.value = Math.min(100, Number(match[1]));
+          loadingProgress.hidden = false;
+        }
+      });
+      progressObserver.observe(game, { childList: true, characterData: true, subtree: true });
       const loader = document.createElement('script');
       loader.src = 'https://cdn.emulatorjs.org/stable/data/loader.js';
       document.body.appendChild(loader);

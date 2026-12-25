@@ -259,6 +259,7 @@
     loadingRefundBtn: $('loading-refund-btn'),
 
     emuFrame: $('emu-frame'),
+    pspExitBtn: $('psp-exit-btn'),
     hudHomeCrest: $('hud-home-crest'),
     hudHomeName: $('hud-home-name'),
     hudHomeGoals: $('hud-home-goals'),
@@ -368,6 +369,9 @@
     isoCacheSkipped: localStorage.getItem('proclash_iso_cache_skipped') === '1',
     prestageToken: 0,
     prestage: null,
+    pspPrewarmFrame: null,
+    pspPrewarmReady: false,
+    pspPendingMatch: null,
     touchEnabled: false,
     touchOverride: null,
     hdFilter: /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
@@ -1464,14 +1468,56 @@ self.onmessage = async (e) => {
 
   function startPspMatch() {
     if (!state.playerTeam || !state.cpuTeam) return;
-    const params = new URLSearchParams({
-      home: String(state.playerTeam.index),
-      away: String(state.cpuTeam.index),
+    const match = {
+      type: 'show-match',
       homeName: state.playerTeam.name,
       awayName: state.cpuTeam.name,
       mode: state.mode === 'pk' ? 'pk' : 'normal',
-    });
-    window.location.assign(`/psp.html?${params}`);
+    };
+    const frame = state.pspPrewarmFrame;
+    if (!frame) {
+      const params = new URLSearchParams({
+        home: String(state.playerTeam.index),
+        away: String(state.cpuTeam.index),
+        homeName: state.playerTeam.name,
+        awayName: state.cpuTeam.name,
+        mode: match.mode,
+      });
+      window.location.assign(`/psp.html?${params}`);
+      return;
+    }
+
+    state.pspPendingMatch = match;
+    frame.style.opacity = '1';
+    frame.style.pointerEvents = 'auto';
+    frame.style.zIndex = '10000';
+    els.pspExitBtn.hidden = false;
+    try { frame.requestFullscreen?.().catch(() => {}); } catch {}
+    try { Promise.resolve(screen.orientation?.lock?.('landscape')).catch(() => {}); } catch {}
+    if (state.pspPrewarmReady) frame.contentWindow?.postMessage(match, location.origin);
+  }
+
+  function prewarmPspMatch() {
+    if (state.pspPrewarmFrame) return;
+    const frame = document.createElement('iframe');
+    frame.title = 'Partida PSP carregando';
+    frame.src = '/psp.html?prewarm=1';
+    frame.allow = 'autoplay; fullscreen; gamepad';
+    frame.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;border:0;opacity:0;pointer-events:none;z-index:-1;';
+    frame.addEventListener('load', () => {
+      state.pspPrewarmReady = true;
+      if (state.pspPendingMatch) frame.contentWindow?.postMessage(state.pspPendingMatch, location.origin);
+    }, { once: true });
+    document.body.appendChild(frame);
+    state.pspPrewarmFrame = frame;
+  }
+
+  function disposePspPrewarm() {
+    state.pspPrewarmFrame?.remove();
+    state.pspPrewarmFrame = null;
+    state.pspPrewarmReady = false;
+    state.pspPendingMatch = null;
+    if (els.pspExitBtn) els.pspExitBtn.hidden = true;
   }
 
   function updateRerollUi() {
@@ -1546,6 +1592,7 @@ self.onmessage = async (e) => {
 
   function openSlotModal() {
     state.freeRerollsLeft = 3;
+    prewarmPspMatch();
     els.slotModeLabel.textContent = state.mode === 'pk' ? 'Pênaltis PSP' : 'Partida PSP';
     setCrestImg(els.slotHomeCrest, null, state.playerTeam);
     els.slotHomeName.textContent = state.playerTeam.name;
@@ -2939,6 +2986,7 @@ self.onmessage = async (e) => {
       if (!state.slotSpinning) {
         cancelPrestage();
         els.slotModal.hidden = true;
+        disposePspPrewarm();
       }
     });
     els.slotBackBetBtn.addEventListener('click', () => {
@@ -2946,6 +2994,7 @@ self.onmessage = async (e) => {
       cancelPrestage();
       els.slotModal.hidden = true;
       els.betModal.hidden = false;
+      disposePspPrewarm();
     });
     els.slotRerollBtn.addEventListener('click', async () => {
       if (state.slotSpinning || state.freeRerollsLeft <= 0) return;
@@ -2954,6 +3003,12 @@ self.onmessage = async (e) => {
     });
     els.slotLaunchBtn.addEventListener('click', () => {
       if (!state.slotSpinning) startPspMatch();
+    });
+    els.pspExitBtn?.addEventListener('click', async () => {
+      if (document.fullscreenElement) {
+        try { await document.exitFullscreen(); } catch {}
+      }
+      disposePspPrewarm();
     });
 
     // Match Load Retry & Refund
